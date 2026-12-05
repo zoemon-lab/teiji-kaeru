@@ -199,6 +199,26 @@ canvas.preview{width:100%;max-width:360px;border-radius:18px;display:block;margi
 #staff .sf{width:min(22vw,26vh);margin-bottom:1vh}
 #staff .x{position:absolute;top:16px;right:16px;color:#fff;background:rgba(255,255,255,.15);border-radius:999px;padding:8px 16px;font-weight:800}
 
+#staff .qrbox{position:absolute;right:2.5vw;bottom:3vh;background:#fff;color:#1f2d25;border-radius:16px;padding:10px 10px 6px;text-align:center;font-size:min(1.6vw,2vh);font-weight:800;line-height:1.3}
+#staff .qrbox svg{width:min(13vw,17vh);height:auto;display:block}
+
+/* 使い方ツアー */
+.tdim{position:fixed;background:rgba(8,22,14,.66);z-index:200;transition:all .3s ease}
+.tring{position:fixed;z-index:201;border-radius:18px;box-shadow:0 0 0 3px #ffcf3f,0 0 26px 4px rgba(255,207,63,.55);transition:all .3s ease}
+.tbub{position:fixed;z-index:202;background:var(--card);color:var(--text);border-radius:20px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.35);width:min(360px,calc(100vw - 24px));transition:top .3s ease,left .3s ease}
+.tbub .th{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.tbub .th svg{width:44px;flex:none}
+.tbub .th b{font-size:17px;line-height:1.35}
+.tbub .tx{font-size:14.5px;line-height:1.7}
+.tbub .tf{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tbub .dots{margin-right:auto;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.tbub .tf button{white-space:nowrap}
+.helpbtn{width:34px;height:34px;border-radius:50%;background:var(--g3);color:var(--g2);font-weight:900;font-size:17px;flex:none}
+@media (prefers-color-scheme:dark){.helpbtn{color:#7fe0ad}}
+.qrbig{background:#fff;border-radius:18px;padding:12px;width:220px;margin:6px auto 10px;box-shadow:var(--shadow)}
+.qrbig svg{display:block;width:100%;height:auto}
+.urlbox{font-weight:800;text-align:center;word-break:break-all;font-size:14px;margin-bottom:10px}
+
 /* 印刷 */
 #print{display:none}
 @media print{
@@ -209,7 +229,27 @@ canvas.preview{width:100%;max-width:360px;border-radius:18px;display:block;margi
   #print th,#print td{border:1px solid #555;padding:3px 6px;text-align:center}
   #print h1{font-size:15pt;margin:0 0 6px}
   nav.tabs{display:none}
+  #print .fly{width:100%;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .fly *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+@page{size:A4;margin:12mm}
+.fly .ftop{background:linear-gradient(135deg,#dff7e8,#fff3c4);border-radius:9mm;padding:9mm 9mm 8mm;display:flex;gap:7mm;align-items:center}
+.fly .ftop svg{width:48mm;flex:none}
+.fly .fcatch{font-size:15pt;font-weight:800;color:#16975c}
+.fly .ftitle{font-size:46pt;font-weight:900;line-height:1.1;margin:1mm 0 2mm;color:#1f2d25}
+.fly .fsub{font-size:13.5pt;font-weight:700;color:#333;line-height:1.6}
+.fly .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:4.5mm;margin:6mm 0}
+.fly .fcell{border:0.5mm solid #cfe9d9;border-radius:6mm;padding:4.5mm 5.5mm}
+.fly .fcell b{font-size:15pt;display:block;margin-bottom:2mm}
+.fly .fcell span{font-size:11pt;color:#444;line-height:1.65}
+.fly .fbottom{display:flex;gap:8mm;align-items:center;border:0.9mm solid #22b573;border-radius:7mm;padding:6mm 7mm}
+.fly .fbottom svg{width:48mm;height:48mm;flex:none}
+.fly .fsteps{font-size:12.5pt;line-height:1.85;flex:1}
+.fly .fsteps b{color:#16975c;font-size:15pt}
+.fly .furl{font-size:11.5pt;font-weight:800;margin-top:2mm;word-break:break-all}
+.fly .fnote{display:flex;gap:3mm;flex-wrap:wrap;margin-top:6mm;justify-content:center}
+.fly .fnote span{background:#eefaf2;border-radius:99px;padding:2mm 5mm;font-size:11.5pt;font-weight:800;color:#16975c}
+.fly .ffoot{text-align:center;font-size:10.5pt;color:#666;margin-top:4mm}
 .hide{display:none!important}
 </style>
 </head>
@@ -218,6 +258,7 @@ canvas.preview{width:100%;max-width:360px;border-radius:18px;display:block;margi
   <header class="top">
     <div class="logo" id="logo"></div>
     <div class="today-date" id="hdate"></div>
+    <button class="helpbtn" id="helpbtn" aria-label="使い方">？</button>
   </header>
   <main id="view"></main>
 </div>
@@ -472,7 +513,7 @@ function renderHome(v){
   v.innerHTML=`
   <section class="card hero ph-${p==='offwork'?'over':p}" id="hero">${inner}</section>
 
-  <section class="card">
+  <section class="card" id="sortcard">
     <h2>🗂️ 今日のしわけ <span class="sub">やらないことを決めると、早く帰れる</span></h2>
     <div class="addrow"><input id="tin" placeholder="やること（例：学年会の資料）" maxlength="60" enterkeyhint="done"><button class="btn main sm" data-act="tadd">追加</button></div>
     <div class="boxes">
@@ -483,7 +524,7 @@ function renderHome(v){
     ${S.dropped?`<div class="small muted" style="margin-top:8px">これまでに手放した仕事：<b>${S.dropped}件</b> 🎉</div>`:''}
   </section>
 
-  <section class="card">
+  <section class="card" id="monthcard">
     <h2>📈 今月のようす <span class="sub"><button class="link small" data-act="gotolog">くわしく</button></span></h2>
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <div><span class="muted small">時間外</span> <b style="font-size:24px">${h1(ms.ot)}</b><span class="small">時間</span> <span class="muted small">／ 上限の目安 ${S.set.goal}時間</span></div>
@@ -496,10 +537,15 @@ function renderHome(v){
   <section class="card" style="display:flex;gap:12px;align-items:center">
     <div style="font-size:30px">💡</div><div style="flex:1"><b id="tip">${TIPS[new Date().getDate()%TIPS.length]}</b></div>
   </section>
-  <section class="card" style="display:flex;gap:12px;align-items:center">
+  <section class="card" id="staffcard" style="display:flex;gap:12px;align-items:center">
     <div style="font-size:30px">📺</div>
     <div style="flex:1"><b>職員室モード</b><div class="small muted">職員室のテレビに映すと、みんなで定時を意識できます</div></div>
     <button class="btn sm" data-act="staff">映す</button>
+  </section>
+  <section class="card" id="distcard" style="display:flex;gap:12px;align-items:center">
+    <div style="font-size:30px">📣</div>
+    <div style="flex:1"><b>同僚の先生に配る</b><div class="small muted">QRコード・リンク・A4の紹介チラシで、学校のみんなに広げよう</div></div>
+    <button class="btn sm" data-act="dist">配る</button>
   </section>`;
 }
 function ringSVG(p,col){
@@ -608,7 +654,9 @@ $('#view').addEventListener('click',e=>{
   else if(a==='backup')backup();
   else if(a==='restore')$('#restorefile').click();
   else if(a==='wipe'){if(confirm('すべての記録と設定を消します。元に戻せません。よろしいですか？')){localStorage.removeItem(KEY);load();render();toast('消去しました')}}
-  else if(a==='tour')openWelcome();
+  else if(a==='welcome')openWelcome();
+  else if(a==='tour')startTour();
+  else if(a==='dist')openDist();
 });
 $('#view').addEventListener('keydown',e=>{if(e.target.id==='tin'&&e.key==='Enter'&&!e.isComposing)addTask()});
 function addTask(){
@@ -658,7 +706,7 @@ function renderLog(v){
     </div>
     ${ms.open?`<div class="small" style="margin-top:8px;color:var(--o);font-weight:700">⚠️ 退勤が記録されていない日が ${ms.open}日 あります（カレンダーから入力できます）</div>`:''}
   </section>
-  <section class="card">
+  <section class="card" id="calcard">
     <h2>📅 カレンダー <span class="sub">日付をタップで修正</span></h2>
     <div class="cal">${cal}</div>
     <div class="legend"><span><i style="background:#d8f5e4"></i>🐸定時</span><span><i style="background:#fff3c4"></i>1時間未満</span><span><i style="background:#ffd9b5"></i>2時間未満</span><span><i style="background:#ffbcbc"></i>2時間以上</span><span><i style="background:#ebe4ff"></i>休日出勤</span></div>
@@ -681,7 +729,7 @@ function renderLog(v){
     <div class="money">約 ${Math.round(ms.ot/60*hourly*1.25).toLocaleString()} 円</div>
     <div class="small muted">この月の時間外 ${h1(ms.ot)}時間 × 時給 約${Math.round(hourly).toLocaleString()}円 × 1.25 の単純計算です（月給 ${(+S.set.salary).toLocaleString()}円・週${wk.toFixed(2)}時間から計算）。実際の給与とは関係ありません。</div>
   </section>`:''}
-  <section class="card">
+  <section class="card" id="exportcard">
     <h2>📤 書き出し・シェア</h2>
     <div class="row">
       <button class="btn main" data-act="share" data-mode="month">📸 今月のシェア画像</button>
@@ -725,7 +773,7 @@ function renderCut(v){
   const all=IDEAS.filter(x=>x[1]==='both'||x[1]===sc).length;
   const tried=Object.values(S.ideas).filter(x=>x==='trying').length,done=Object.values(S.ideas).filter(x=>x==='done').length;
   v.innerHTML=`
-  <section class="card hero ph-before" style="text-align:left">
+  <section class="card hero ph-before" id="cuthead" style="text-align:left">
     <div class="row" style="flex-wrap:nowrap;gap:14px"><div style="width:90px;flex:none">${frogSVG(done?'party':'happy')}</div>
     <div><div class="greet" style="margin:0">やめる・へらす・たのむ</div><div class="small muted">先生の仕事を軽くするアイデア ${all}個。気になるものを「やってみる」へ。学年や職員会議の話題にもどうぞ。</div></div></div>
     <div class="tiles" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
@@ -748,7 +796,7 @@ function renderCut(v){
 function renderSet(v){
   const s=S.set;
   v.innerHTML=`
-  <section class="card">
+  <section class="card" id="setwork">
     <h2>🏫 勤務のこと</h2>
     <div class="field"><label>学校</label><div class="seg"><button class="${s.school==='es'?'on':''}" data-act="school" data-v="es">小学校</button><button class="${s.school==='jhs'?'on':''}" data-act="school" data-v="jhs">中学校</button></div></div>
     <div class="field"><label>勤務の開始</label><input type="time" data-set="start" value="${s.start}"></div>
@@ -764,14 +812,18 @@ function renderSet(v){
     <div class="field"><label>職員室モードの一言</label><input type="text" data-set="banner" value="${esc(s.banner)}" maxlength="30"></div>
     <div class="field"><label>月給（本給）<span class="hint">入れると「もし残業代が出たら」を試算（任意）</span></label><input type="number" data-set="salary" value="${s.salary||''}" placeholder="例 300000" min="0" step="1000" inputmode="numeric"></div>
   </section>
-  <section class="card">
+  <section class="card" id="setdist">
+    <h2>📣 使い方・配布</h2>
+    <div class="row"><button class="btn main" data-act="tour">▶ 使い方ツアー</button><button class="btn" data-act="dist">同僚に配る（QR・チラシ）</button></div>
+  </section>
+  <section class="card" id="setdata">
     <h2>💾 データ</h2>
     <div class="small muted" style="margin-bottom:10px">記録はこの端末のブラウザの中だけに保存され、どこにも送信されません。機種変更のときはバックアップを使ってください。</div>
-    <div class="row"><button class="btn" data-act="backup">バックアップを保存</button><button class="btn" data-act="restore">バックアップから戻す</button><button class="btn ghost sm" data-act="tour">はじめの案内</button></div>
+    <div class="row"><button class="btn" data-act="backup">バックアップを保存</button><button class="btn" data-act="restore">バックアップから戻す</button><button class="btn ghost sm" data-act="welcome">はじめの案内</button></div>
     <input type="file" id="restorefile" accept=".json,application/json" class="hide">
     <div style="margin-top:14px"><button class="link small" data-act="wipe" style="color:var(--r)">すべて消去する</button></div>
   </section>
-  <div class="small muted" style="text-align:center;padding:6px">テイジカエル v1.0 ／ 先生が定時にカエるための無料アプリ 🐸</div>`;
+  <div class="small muted" style="text-align:center;padding:6px">テイジカエル v1.1 ／ 先生が定時にカエるための無料アプリ 🐸</div>`;
 }
 $('#view').addEventListener('change',e=>{
   const el=e.target;
@@ -891,7 +943,8 @@ let staffTipI=0,staffTipT=0;
 function openStaff(){
   const el=document.createElement('div');el.id='staff';
   el.innerHTML=`<button class="x" id="sx">✕ とじる</button><div class="sf" id="sfrog">${frogSVG('happy')}</div>
-    <div class="clock" id="sclock">--:--</div><div class="banner">${esc(S.set.banner||'')}</div><div class="left" id="sleft"></div><div class="tip" id="stip">${TIPS[0]}</div>`;
+    <div class="clock" id="sclock">--:--</div><div class="banner">${esc(S.set.banner||'')}</div><div class="left" id="sleft"></div><div class="tip" id="stip">${TIPS[0]}</div>
+    <div class="qrbox">${qrSVG(APP_URL)}スマホで読みとって<br>だれでも無料で使えます</div>`;
   document.body.appendChild(el);
   el.querySelector('#sx').onclick=closeStaff;
   try{el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}catch(_){}
@@ -938,20 +991,263 @@ function openWelcome(){
     <div class="field"><label>勤務の開始</label><input type="time" id="w_s" value="${S.set.start}"></div>
     <div class="field"><label>勤務の終了（定時）</label><input type="time" id="w_e" value="${S.set.end}"></div>
     <div class="small muted" style="margin:8px 0 12px">🔒 記録はこの端末の中だけに保存され、どこにも送信されません。</div>
-    <button class="btn main big" id="w_go" style="width:100%">はじめる 🐸</button>`);
+    <button class="btn main big" id="w_go" style="width:100%">使い方を見てはじめる（1分）</button>
+    <div style="text-align:center;margin-top:8px"><button class="link small" id="w_skip">説明はとばして、すぐ使う</button></div>`);
   bg.querySelector('#w_sc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.v;bg.querySelectorAll('#w_sc button').forEach(x=>x.classList.toggle('on',x===b))});
-  bg.querySelector('#w_go').onclick=()=>{
+  const go=tour=>{
     const s=bg.querySelector('#w_s').value,e=bg.querySelector('#w_e').value;
     if(s&&e&&toM(e)>toM(s)){S.set.start=s;S.set.end=e}
-    S.set.school=sc;S.set.ok=true;save();bg.remove();render();
+    S.set.school=sc;S.set.ok=true;S.tab='home';save();bg.remove();render();
+    if(tour)startTour();else toast('右上の「？」から、いつでも使い方を見られます');
   };
+  bg.querySelector('#w_go').onclick=()=>go(true);
+  bg.querySelector('#w_skip').onclick=()=>go(false);
 }
+
+/* ================= QRコード（外部の部品なし・自前で作る） ================= */
+const APP_URL='https://zoemon-lab.github.io/teiji-kaeru/';
+const QR=(()=>{
+  const EXP=new Array(512),LOG=new Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const gen=n=>{let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}return g};
+  const rs=(data,n)=>{const g=gen(n),r=data.concat(new Array(n).fill(0));for(let i=0;i<data.length;i++){const c=r[i];if(c)for(let j=0;j<g.length;j++)r[i+j]^=mul(g[j],c)}return r.slice(data.length)};
+  // 誤り訂正レベルM、型番1〜6
+  const TBL=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+  const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  function penalty(M){
+    const N=M.length;let p=0;const lines=[];
+    for(let y=0;y<N;y++)lines.push(M[y]);for(let x=0;x<N;x++)lines.push(M.map(r=>r[x]));
+    for(const L of lines){
+      let run=1;for(let i=1;i<=N;i++){if(i<N&&L[i]===L[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+      const s=L.map(b=>b?1:0).join('');
+      for(const pat of ['10111010000','00001011101']){let i=s.indexOf(pat);while(i>=0){p+=40;i=s.indexOf(pat,i+1)}}
+    }
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    let dark=0;M.forEach(r=>r.forEach(b=>{if(b)dark++}));
+    p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;
+    return p;
+  }
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1,cap=0;
+    for(;v<=6;v++){cap=TBL[v][1].reduce((a,[c,d])=>a+c*d,0);if(12+bytes.length*8<=cap*8)break}
+    if(v>6)throw new Error('QR: 文字が多すぎます');
+    const [ec,bl]=TBL[v];
+    const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+    push(4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+    for(let p=0;data.length<cap;p++)data.push(p%2?0x11:0xEC);
+    const blocks=[];let k=0;for(const [c,d] of bl)for(let i=0;i<c;i++){blocks.push(data.slice(k,k+d));k+=d}
+    const ecs=blocks.map(b=>rs(b,ec)),out=[],maxD=Math.max(...blocks.map(b=>b.length));
+    for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+    for(let i=0;i<ec;i++)ecs.forEach(e=>out.push(e[i]));
+    const N=17+4*v;
+    const M=[...Array(N)].map(()=>Array(N).fill(false)),F=[...Array(N)].map(()=>Array(N).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=N||y>=N)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(N-4,3);finder(3,N-4);
+    const A=ALIGN[v];
+    for(const ay of A)for(const ax of A){
+      if((ax===6&&ay===6)||(ax===6&&ay===N-7)||(ax===N-7&&ay===6))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const format=(MM,mask)=>{
+      const s2=(x,y,d)=>{MM[y][x]=d;F[y][x]=true};
+      const dat=(0<<3)|mask;let r=dat;for(let i=0;i<10;i++)r=(r<<1)^((r>>9)*0x537);
+      const fb=((dat<<10)|r)^0x5412,b=i=>((fb>>i)&1)===1;
+      for(let i=0;i<=5;i++)s2(8,i,b(i));s2(8,7,b(6));s2(8,8,b(7));s2(7,8,b(8));
+      for(let i=9;i<15;i++)s2(14-i,8,b(i));
+      for(let i=0;i<8;i++)s2(N-1-i,8,b(i));
+      for(let i=8;i<15;i++)s2(8,N-15+i,b(i));
+      s2(8,N-8,true);
+    };
+    format(M,0);
+    const all=[];out.forEach(b=>{for(let j=7;j>=0;j--)all.push((b>>j)&1)});
+    let i=0;
+    for(let right=N-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+        if(!F[y][x]&&i<all.length){M[y][x]=all[i]===1;i++}
+      }
+    }
+    let best=null,bestP=Infinity;
+    for(let m=0;m<8;m++){
+      const T=M.map(r=>r.slice());
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MASK[m](x,y))T[y][x]=!T[y][x];
+      format(T,m);const p=penalty(T);if(p<bestP){bestP=p;best=T}
+    }
+    return best;
+  }
+  return {encode};
+})();
+const QR_CACHE={};
+function qrSVG(text,cls=''){
+  if(!QR_CACHE[text]){
+    const M=QR.encode(text),N=M.length,q=4;let d='';
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+    QR_CACHE[text]=`viewBox="0 0 ${N+2*q} ${N+2*q}" shape-rendering="crispEdges"><rect width="${N+2*q}" height="${N+2*q}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" role="img" aria-label="テイジカエルのQRコード" ${QR_CACHE[text]}`;
+}
+
+/* ================= 配る（QR・リンク・チラシ） ================= */
+const SHARE_TEXT='先生が定時にカエるための無料アプリ「テイジカエル」🐸 登録なし・データは自分の端末だけ。';
+function openDist(){
+  const bg=sheet(`<h3>📣 同僚の先生に配る</h3>
+    <div class="small muted">QRコードを見せるか、リンクを送るだけ。登録・ログインなし、無料で使えます。記録はそれぞれの端末の中だけに保存されるので、あなたの記録が人に見られることはありません。</div>
+    <div class="qrbig">${qrSVG(APP_URL)}</div>
+    <div class="urlbox">${APP_URL}</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn main" id="d_share">リンクを送る</button>
+      <button class="btn" id="d_copy">コピー</button>
+      <button class="btn" id="d_fly">🖨️ A4チラシを印刷</button>
+    </div>
+    <div class="small muted" style="margin-top:12px;text-align:center">チラシは職員室・研修会・学年会でどうぞ。PDFに保存すれば、メールやチャットでも配れます。</div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" id="d_close">とじる</button></div>`);
+  bg.querySelector('#d_close').onclick=()=>bg.remove();
+  bg.querySelector('#d_copy').onclick=async()=>{
+    const t=`${SHARE_TEXT}\n${APP_URL}`;
+    try{await navigator.clipboard.writeText(t);toast('紹介文とリンクをコピーしました')}
+    catch(_){prompt('コピーしてください',t)}
+  };
+  bg.querySelector('#d_share').onclick=async()=>{
+    if(navigator.share){try{await navigator.share({title:'テイジカエル',text:SHARE_TEXT,url:APP_URL})}catch(_){}}
+    else bg.querySelector('#d_copy').click();
+  };
+  bg.querySelector('#d_fly').onclick=()=>{bg.remove();printFlyer()};
+}
+function printFlyer(){
+  const sc=S.set.school==='jhs'?'中学校':'小学校';
+  $('#print').innerHTML=`<div class="fly">
+    <div class="ftop">${frogSVG('party','')}
+      <div><div class="fcatch">先生のための 無料の働き方改革アプリ</div>
+      <div class="ftitle">テイジカエル</div>
+      <div class="fsub">「定時に カエる」を、毎日の習慣に。<br>小学校・中学校どちらの先生でも使えます。</div></div></div>
+    <div class="fgrid">
+      <div class="fcell"><b>⏳ 定時までカウントダウン</b><span>出勤・退勤はワンタップ。定時が近づくとカエルの表情が変わります。帰る時刻の「宣言」も。</span></div>
+      <div class="fcell"><b>🗂️ 今日やるのは3つまで</b><span>「今日やる」「明日でいい」「やめる・たのむ」に仕分けて、仕事をためこまない。</span></div>
+      <div class="fcell"><b>📈 時間外を自動で見える化</b><span>月45時間の目安と比べて、月末の見込みや内訳までひと目で。在校時間の表を印刷・CSVで。</span></div>
+      <div class="fcell"><b>✂️ やめる・へらすアイデア集</b><span>小テストの自己採点、会議は30分…など、仕事を軽くするアイデアがいっぱい。学年会の話題にも。</span></div>
+    </div>
+    <div class="fbottom">${qrSVG(APP_URL)}
+      <div class="fsteps"><b>使い方は3ステップ</b><br>
+        ① スマホのカメラでQRコードを読みとる<br>
+        ② 共有ボタンから「ホーム画面に追加」（アプリのように使えます）<br>
+        ③ 朝、学校に着いたら「出勤した！」をタップ
+        <div class="furl">${APP_URL}</div></div></div>
+    <div class="fnote"><span>無料</span><span>登録・ログインなし</span><span>記録は自分の端末だけ（送信なし）</span><span>オフラインでも動く</span></div>
+    <div class="ffoot">はじめて開くと、使い方ツアーが案内します 🐸　#テイジカエル</div>
+  </div>`;
+  setTimeout(()=>window.print(),50);
+}
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+/* ================= 使い方ツアー ================= */
+const TOUR=[
+  {tab:'home',sel:null,t:'テイジカエルの使い方',d:'1分で全部わかります。<br>「次へ」で進めてください。とちゅうでやめても、右上の「？」からいつでも見られます。'},
+  {tab:'home',sel:['#hero .ringbox'],t:'① 定時までのカウントダウン',d:'出勤すると、定時まであと何分かがここに出ます。定時が近づくと、カエルの表情が変わります。'},
+  {tab:'home',sel:['#hero [data-act=in]','#hero [data-act=out]','#hero [data-act=share]','#hero'],t:'② 出勤・退勤はワンタップ',d:'朝は「出勤した！」、帰るときは「退勤する」。定時に帰れたら<b>お祝い</b>🎉 押し忘れても「修正」や「きろく」からあとで直せます。'},
+  {tab:'home',sel:['#hero .tgt','#hero'],t:'③ 帰る時刻を「宣言」',d:'出勤中は、帰る時刻を宣言できます。宣言どおりに帰れたら成功！ 宣言した時刻に通知することもできます。'},
+  {tab:'home',sel:['#sortcard'],t:'④ 今日のしわけ',d:'やることを入れて<b>「今日やる（3つまで）」「明日でいい」「やめる・たのむ」</b>に分けます。4つ目は自動で「明日でいい」へ。手放した仕事の数も数えます。'},
+  {tab:'home',sel:['#monthcard'],t:'⑤ 今月のようす',d:'時間外は自動で計算。上限の目安（月45時間）と比べて、このペースだと月末に何時間になるかも出ます。'},
+  {tab:'home',sel:['#staffcard'],t:'⑥ 職員室モード',d:'職員室のテレビに映すと、大きな時計と「定時まであと○分」を表示。QRコードも出るので、同僚もすぐ使えます。'},
+  {tab:'home',sel:['#distcard'],t:'⑦ 同僚の先生に配る',d:'QRコード・リンク・<b>A4の紹介チラシ</b>で、学校のみんなに広げられます。'},
+  {tab:'home',sel:['nav.tabs'],t:'⑧ 画面の切りかえ',d:'下のボタンで「きょう・きろく・へらす・せってい」を切りかえます。'},
+  {tab:'log',sel:['#calcard'],t:'⑨ きろく',d:'毎日の時間外をカレンダーでひと目で。🐸は定時に帰れた日。<b>日付をタップ</b>すると、出勤・退勤の時刻や「休憩とれず」を直せます。'},
+  {tab:'log',sel:['#exportcard'],t:'⑩ 書き出し・シェア',d:'在校時間の表を<b>印刷・CSV</b>で。学校への報告の下書きに。SNS用のシェア画像も作れます。'},
+  {tab:'cut',sel:['#cuthead'],t:'⑪ へらす',d:'仕事を軽くするアイデア集。気になるものを「やってみる」→「できた！」で記録。学年会や職員会議の話題にもどうぞ。'},
+  {tab:'set',sel:['#setwork'],t:'⑫ せってい',d:'勤務時間・週休日・上限の目安などは、ここで自分の学校に合わせて変えられます。'},
+  {tab:'set',sel:['#setdata'],t:'⑬ データは端末の中だけ',d:'記録はどこにも送信されません。機種変更のときは「バックアップを保存」→ 新しい端末で「戻す」。'},
+  {tab:'home',sel:null,t:'準備OK！',d:'まずは朝、学校に着いたら<b>「出勤した！」</b>から。<br>きょうも 定時に カエろう 🐸',last:true}
+];
+let TS=null;
+function startTour(){
+  document.querySelectorAll('.sheet-bg').forEach(x=>x.remove());
+  if($('#tour'))$('#tour').remove();
+  TS={i:0,el:null};
+  const ov=document.createElement('div');ov.id='tour';
+  ov.innerHTML='<div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tring"></div><div class="tbub" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{
+    const b=e.target.closest('[data-t]');if(!b)return;
+    const t=b.dataset.t;
+    if(t==='next'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+    else if(t==='prev'){if(TS.i>0){TS.i--;showStep()}}
+    else if(t==='end')endTour();
+  });
+  showStep();
+}
+function showStep(){
+  const st=TOUR[TS.i];
+  if(S.tab!==st.tab){S.tab=st.tab;if(st.tab==='log'){const n=new Date();LOGM=[n.getFullYear(),n.getMonth()]}render()}
+  let el=null;
+  if(st.sel)for(const s of st.sel){const e=document.querySelector(s);if(e&&e.getBoundingClientRect().height>0){el=e;break}}
+  TS.el=el;
+  const n=TOUR.length;
+  $('#tour .tbub').innerHTML=`<div class="th">${frogSVG(st.last?'party':TS.i===0?'happy':'calm')}<b>${st.t}</b></div>
+    <div class="tx">${st.d}</div>
+    <div class="tf"><div class="dots">${TS.i+1} / ${n}</div>
+      ${st.last?'':'<button class="link small" data-t="end">とじる</button>'}
+      ${TS.i>0?'<button class="btn ghost sm" data-t="prev">戻る</button>':''}
+      <button class="btn main sm" data-t="next">${st.last?'はじめる 🐸':'次へ'}</button></div>`;
+  if(el&&!el.matches('nav.tabs')){
+    const r=el.getBoundingClientRect(),vh=innerHeight;
+    if(r.height>vh*.55)el.scrollIntoView({block:'start'});
+    else el.scrollIntoView({block:'center'});
+    // 吹き出しの分だけ余白をとる
+    const r2=el.getBoundingClientRect();
+    if(r2.height<=vh*.55&&r2.top<vh*.5&&vh-r2.bottom<260)scrollBy(0,Math.min(r2.top-80,260-(vh-r2.bottom)));
+  }else if(!el)scrollTo(0,0);
+  requestAnimationFrame(placeTour);
+  setTimeout(placeTour,350);
+  const nb=$('#tour [data-t=next]');nb&&nb.focus({preventScroll:true});
+}
+function placeTour(){
+  const ov=$('#tour');if(!ov||!TS)return;
+  const [d1,d2,d3,d4]=ov.querySelectorAll('.tdim'),ring=ov.querySelector('.tring'),bub=ov.querySelector('.tbub');
+  const vw=innerWidth,vh=innerHeight,pad=6;
+  const px=(e,l,t,w,h)=>{e.style.left=l+'px';e.style.top=t+'px';e.style.width=Math.max(0,w)+'px';e.style.height=Math.max(0,h)+'px'};
+  const bw=bub.offsetWidth,bh=bub.offsetHeight;
+  if(!TS.el){
+    px(d1,0,0,vw,vh);px(d2,0,0,0,0);px(d3,0,0,0,0);px(d4,0,0,0,0);ring.style.opacity=0;
+    bub.style.left=(vw-bw)/2+'px';bub.style.top=Math.max(12,(vh-bh)/2)+'px';return;
+  }
+  const r=TS.el.getBoundingClientRect();
+  const L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),Rr=Math.min(vw,r.right+pad),B=Math.min(vh,r.bottom+pad);
+  px(d1,0,0,vw,T);px(d2,0,B,vw,vh-B);px(d3,0,T,L,B-T);px(d4,Rr,T,vw-Rr,B-T);
+  ring.style.opacity=1;px(ring,L,T,Rr-L,B-T);
+  let top;
+  if(vh-B>=bh+12)top=B+10;
+  else if(T>=bh+12)top=T-bh-10;
+  else top=vh-bh-12;
+  let left=Math.min(vw-bw-12,Math.max(12,(L+Rr)/2-bw/2));
+  bub.style.left=left+'px';bub.style.top=Math.max(12,top)+'px';
+}
+function endTour(){
+  const ov=$('#tour');if(ov)ov.remove();TS=null;
+  S.set.toured=true;S.tab='home';save();render();scrollTo(0,0);
+}
+window.addEventListener('resize',()=>{if(TS)placeTour()});
+window.addEventListener('scroll',()=>{if(TS)placeTour()},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!TS)return;
+  if(e.key==='Escape')endTour();
+  else if(e.key==='ArrowRight'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+  else if(e.key==='ArrowLeft'&&TS.i>0){TS.i--;showStep()}
+});
 
 /* ================= 起動 ================= */
 render();
 if(!S.set.ok)openWelcome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+$('#helpbtn').addEventListener('click',startTour);
 </script>
 </body>
 </html>
