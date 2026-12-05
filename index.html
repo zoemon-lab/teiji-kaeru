@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>テイジカエル｜先生の定時退勤アプリ</title>
+<meta name="description" content="定時までのカウントダウン、時間外の見える化、やめる仕事の仕分け。先生が定時にカエるための無料アプリ。データは端末の中だけ。">
+<meta name="theme-color" content="#22b573">
+<meta property="og:title" content="テイジカエル｜先生の定時退勤アプリ">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zoemon-lab.github.io/teiji-kaeru/">
+<meta property="og:image" content="https://zoemon-lab.github.io/teiji-kaeru/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="定時までのカウントダウン、時間外の見える化、やめる仕事の仕分け。小学校・中学校の先生のための無料アプリ。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="テイジカエル">
+<style>
+:root{
+  --bg:#f4f8f2; --card:#fff; --text:#1f2d25; --muted:#6c7d72; --line:#e3ebe4;
+  --g:#22b573; --g2:#16975c; --g3:#dff5e8; --y:#ffcf3f; --o:#ff9a3c; --r:#ff5d6c; --b:#4aa8ff; --p:#9b7bff;
+  --shadow:0 6px 24px rgba(30,70,45,.08); --rad:22px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1712;--card:#18231c;--text:#eaf4ed;--muted:#93a89a;--line:#26352c;--g3:#1d3a29;--shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.02em}
+.logo svg{width:34px;height:34px}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0}
+.today-date{margin-left:auto;font-weight:700;color:var(--muted);font-size:14px;text-align:right}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.card h2 .sub{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:999px;font-weight:800;background:var(--g3);color:var(--g2);transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--g);color:#fff;box-shadow:0 8px 20px rgba(34,181,115,.35)}
+.btn.big{font-size:20px;padding:16px 34px}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.warn{background:var(--r);color:#fff;box-shadow:0 8px 20px rgba(255,93,108,.35)}
+.btn.sm{padding:7px 13px;font-size:14px}
+.link{color:var(--g2);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px}
+@media (prefers-color-scheme:dark){.btn{color:#7fe0ad}.btn.main,.btn.warn{color:#fff}.link{color:#7fe0ad}}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,93,108,.55)}50%{box-shadow:0 0 0 14px rgba(255,93,108,0)}}
+
+/* ヒーロー */
+.hero{text-align:center;padding:20px 16px 22px;position:relative;overflow:hidden}
+.hero.ph-before{background:linear-gradient(180deg,#e9f9ef,var(--card) 70%)}
+.hero.ph-work{background:linear-gradient(180deg,#e6f6ff,var(--card) 70%)}
+.hero.ph-over{background:linear-gradient(180deg,#fff0ea,var(--card) 70%)}
+.hero.ph-done{background:linear-gradient(180deg,#fff8df,var(--card) 70%)}
+@media (prefers-color-scheme:dark){
+  .hero.ph-before{background:linear-gradient(180deg,#183626,var(--card) 70%)}
+  .hero.ph-work{background:linear-gradient(180deg,#14303f,var(--card) 70%)}
+  .hero.ph-over{background:linear-gradient(180deg,#3d2119,var(--card) 70%)}
+  .hero.ph-done{background:linear-gradient(180deg,#3a3315,var(--card) 70%)}
+}
+.greet{font-weight:800;font-size:18px;margin-bottom:6px}
+.ringbox{position:relative;width:250px;height:250px;margin:4px auto 6px}
+.ringbox svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ringbox .frog{position:absolute;left:50%;top:50%;width:150px;transform:translate(-50%,-56%)}
+.frog-svg{width:100%;height:auto;display:block;overflow:visible}
+.hop{animation:hop .9s ease 2}
+@keyframes hop{0%,100%{transform:translate(-50%,-56%)}40%{transform:translate(-50%,-80%) rotate(-6deg)}70%{transform:translate(-50%,-50%)}}
+.cd{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.1}
+.cd.red{color:var(--r)}
+.cdlabel{font-size:14px;color:var(--muted);font-weight:700}
+.status{margin:6px 0 12px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--g3);font-size:14px;font-weight:700;color:var(--text);border:2px solid transparent}
+.chip.on{background:var(--g);color:#fff}
+.chip.gold{background:#fff1c2;color:#8a6100}
+@media (prefers-color-scheme:dark){.chip.gold{background:#4b3c0f;color:#ffd970}}
+.tgt input[type=time]{border:2px solid var(--line);border-radius:12px;padding:5px 8px;background:var(--card)}
+.result-title{font-size:26px;font-weight:900;margin:2px 0}
+.result-title.ok{background:linear-gradient(90deg,#16975c,#22b573,#3fc6a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+
+/* しわけ */
+.boxes{display:grid;grid-template-columns:1fr;gap:10px}
+.box{border-radius:16px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.box h3 .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.box.today{background:#eefaf2}.box.later{background:#eef5ff}.box.drop{background:#fff3f0}
+@media (prefers-color-scheme:dark){.box.today{background:#15291d}.box.later{background:#152230}.box.drop{background:#2b1916}}
+.task{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px dashed var(--line)}
+.task:first-of-type{border-top:0}
+.task .t{flex:1;min-width:0;word-break:break-all}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.chk{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--g);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.chk.on{background:var(--g)}
+.mv{font-size:12px;padding:5px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.addrow{display:flex;gap:8px;margin-bottom:10px}
+.addrow input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.empty{font-size:13px;color:var(--muted);padding:4px}
+
+/* 統計 */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:600px){.tiles{grid-template-columns:repeat(4,1fr)}.boxes{grid-template-columns:repeat(3,1fr)}}
+.tile{background:var(--bg);border-radius:16px;padding:12px;border:1px solid var(--line)}
+.tile .k{font-size:12px;color:var(--muted);font-weight:700}
+.tile .v{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .v small{font-size:13px;font-weight:700;margin-left:2px}
+.gauge{height:16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.gauge i{display:block;height:100%;border-radius:999px;transition:width .5s}
+.gauge .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text);opacity:.5}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;font-weight:700}
+.monthnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+.monthnav b{font-size:20px;min-width:150px;text-align:center}
+.monthnav button{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;font-weight:900}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{text-align:center;font-size:12px;color:var(--muted);font-weight:800}
+.cal .wd:first-child{color:var(--r)}.cal .wd:last-child{color:var(--b)}
+.cell{aspect-ratio:1/1.05;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;position:relative;min-width:0}
+.cell .n{font-weight:800;font-size:13px}
+.cell .o{font-size:11px;font-weight:800;line-height:1}
+.cell.today{outline:3px solid var(--g);outline-offset:-1px}
+.cell.fut{opacity:.4}
+.cell.l0{background:#d8f5e4;border-color:#b5e8cb}.cell.l1{background:#fff3c4;border-color:#f3e08f}.cell.l2{background:#ffd9b5;border-color:#f6be8a}.cell.l3{background:#ffbcbc;border-color:#f39999}.cell.off{background:#ebe4ff;border-color:#d4c7ff}
+@media (prefers-color-scheme:dark){.cell.l0{background:#1f4a31;border-color:#2b6644}.cell.l1{background:#4a4116;border-color:#655a22}.cell.l2{background:#52331a;border-color:#6d4524}.cell.l3{background:#561f24;border-color:#742a31}.cell.off{background:#2f2650;border-color:#433670}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.bars .b{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .b .bar{height:14px;border-radius:999px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.bars .b .bar i{display:block;height:100%;background:var(--g);border-radius:999px}
+.bars .b .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.money{font-size:28px;font-weight:900}
+
+/* へらす */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .chip{white-space:nowrap}
+.idea{padding:12px 2px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.idea:first-child{border-top:0}
+.idea .ic{font-size:24px;flex:none;width:34px;text-align:center}
+.idea .bd{flex:1;min-width:0}
+.idea .tt{font-weight:800}
+.idea .dd{font-size:13px;color:var(--muted);margin-top:2px}
+.idea .st{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.idea.trying{background:linear-gradient(90deg,rgba(74,168,255,.1),transparent);border-radius:12px}
+.idea.done2{background:linear-gradient(90deg,rgba(34,181,115,.12),transparent);border-radius:12px}
+
+/* 設定 */
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0}
+.field label{font-weight:700}
+.field .hint{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.field input[type=time],.field input[type=number],.field select,.field input[type=text]{border:2px solid var(--line);border-radius:12px;padding:7px 10px;background:var(--card);max-width:170px}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.seg button{padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--g);color:#fff}
+.wkd{display:flex;gap:4px}
+.wkd button{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:14px}
+.wkd button.on{background:var(--p);color:#fff;border-color:var(--p)}
+
+/* ナビ */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs .in{display:flex;max-width:520px;width:100%}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:11px;font-weight:800;color:var(--muted);border-radius:14px}
+nav.tabs button span{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7}
+nav.tabs button.on{color:var(--g2);background:var(--g3)}
+nav.tabs button.on span{filter:none;opacity:1}
+
+/* シート */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,25,15,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
+@media (min-width:600px){.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 10px;font-size:19px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2d25;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center;animation:up .25s}
+canvas.preview{width:100%;max-width:360px;border-radius:18px;display:block;margin:0 auto 12px;box-shadow:var(--shadow)}
+
+/* 紙ふぶき */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* 職員室モード */
+#staff{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 0%,#1f5a3a,#0c2417 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 4vw}
+#staff .clock{font-size:min(18vw,24vh);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.02em}
+#staff .banner{font-size:min(5vw,6vh);font-weight:900;margin:2vh 0;color:#ffe680}
+#staff .left{font-size:min(4vw,5vh);font-weight:800;opacity:.95}
+#staff .left b{font-size:1.5em;font-variant-numeric:tabular-nums}
+#staff .tip{font-size:min(3vw,3.6vh);opacity:.85;margin-top:3vh;min-height:1.6em;transition:opacity .6s}
+#staff .sf{width:min(22vw,26vh);margin-bottom:1vh}
+#staff .x{position:absolute;top:16px;right:16px;color:#fff;background:rgba(255,255,255,.15);border-radius:999px;padding:8px 16px;font-weight:800}
+
+#staff .qrbox{position:absolute;right:2.5vw;bottom:3vh;background:#fff;color:#1f2d25;border-radius:16px;padding:10px 10px 6px;text-align:center;font-size:min(1.6vw,2vh);font-weight:800;line-height:1.3}
+#staff .qrbox svg{width:min(13vw,17vh);height:auto;display:block}
+
+/* 使い方ツアー */
+.tdim{position:fixed;background:rgba(8,22,14,.66);z-index:200;transition:all .3s ease}
+.tring{position:fixed;z-index:201;border-radius:18px;box-shadow:0 0 0 3px #ffcf3f,0 0 26px 4px rgba(255,207,63,.55);transition:all .3s ease}
+.tbub{position:fixed;z-index:202;background:var(--card);color:var(--text);border-radius:20px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.35);width:min(360px,calc(100vw - 24px));transition:top .3s ease,left .3s ease}
+.tbub .th{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.tbub .th svg{width:44px;flex:none}
+.tbub .th b{font-size:17px;line-height:1.35}
+.tbub .tx{font-size:14.5px;line-height:1.7}
+.tbub .tf{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tbub .dots{margin-right:auto;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.tbub .tf button{white-space:nowrap}
+.helpbtn{width:34px;height:34px;border-radius:50%;background:var(--g3);color:var(--g2);font-weight:900;font-size:17px;flex:none}
+@media (prefers-color-scheme:dark){.helpbtn{color:#7fe0ad}}
+.qrbig{background:#fff;border-radius:18px;padding:12px;width:220px;margin:6px auto 10px;box-shadow:var(--shadow)}
+.qrbig svg{display:block;width:100%;height:auto}
+.urlbox{font-weight:800;text-align:center;word-break:break-all;font-size:14px;margin-bottom:10px}
+
+/* 印刷 */
+#print{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print,#print *{visibility:visible}
+  #print{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;font-size:11pt}
+  #print table{border-collapse:collapse;width:100%}
+  #print th,#print td{border:1px solid #555;padding:3px 6px;text-align:center}
+  #print h1{font-size:15pt;margin:0 0 6px}
+  nav.tabs{display:none}
+  #print .fly{width:100%;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .fly *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:A4;margin:12mm}
+.fly .ftop{background:linear-gradient(135deg,#dff7e8,#fff3c4);border-radius:9mm;padding:9mm 9mm 8mm;display:flex;gap:7mm;align-items:center}
+.fly .ftop svg{width:48mm;flex:none}
+.fly .fcatch{font-size:15pt;font-weight:800;color:#16975c}
+.fly .ftitle{font-size:46pt;font-weight:900;line-height:1.1;margin:1mm 0 2mm;color:#1f2d25}
+.fly .fsub{font-size:13.5pt;font-weight:700;color:#333;line-height:1.6}
+.fly .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:4.5mm;margin:6mm 0}
+.fly .fcell{border:0.5mm solid #cfe9d9;border-radius:6mm;padding:4.5mm 5.5mm}
+.fly .fcell b{font-size:15pt;display:block;margin-bottom:2mm}
+.fly .fcell span{font-size:11pt;color:#444;line-height:1.65}
+.fly .fbottom{display:flex;gap:8mm;align-items:center;border:0.9mm solid #22b573;border-radius:7mm;padding:6mm 7mm}
+.fly .fbottom svg{width:48mm;height:48mm;flex:none}
+.fly .fsteps{font-size:12.5pt;line-height:1.85;flex:1}
+.fly .fsteps b{color:#16975c;font-size:15pt}
+.fly .furl{font-size:11.5pt;font-weight:800;margin-top:2mm;word-break:break-all}
+.fly .fnote{display:flex;gap:3mm;flex-wrap:wrap;margin-top:6mm;justify-content:center}
+.fly .fnote span{background:#eefaf2;border-radius:99px;padding:2mm 5mm;font-size:11.5pt;font-weight:800;color:#16975c}
+.fly .ffoot{text-align:center;font-size:10.5pt;color:#666;margin-top:4mm}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="today-date" id="hdate"></div>
+    <button class="helpbtn" id="helpbtn" aria-label="使い方">？</button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ================= 基本 ================= */
+const KEY='teijikaeru.v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const hm=(d=new Date())=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toM=s=>{if(!s)return null;const [h,m]=s.split(':').map(Number);return h*60+m};
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtHM(m){m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}時間${mm?mm+'分':''}`:`${mm}分`}
+function hmm(m){m=Math.max(0,Math.round(m));return `${Math.floor(m/60)}:${pad(m%60)}`}
+function hms(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`}
+const h1=m=>(Math.round(m/6)/10).toFixed(1);
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const TAGS=[
+  ['prep','授業準備','📚'],['mark','採点・評価','✏️'],['office','事務・書類','🗂️'],['meet','会議・打合せ','💬'],
+  ['parent','保護者対応','📞'],['kids','子ども対応','🧒'],['club','部活動','⚽'],['event','行事準備','🎪'],['other','その他','🌀']
+];
+const TAG=Object.fromEntries(TAGS.map(t=>[t[0],t]));
+const TIPS=[
+  'その仕事、明日の自分に任せても大丈夫。','7割で出して、あとで直せばいい。','帰るのも、仕事のうち。',
+  '元気な先生がいちばんの教材。','「今日やる」は3つまで。','終わる時刻を先に決めると、仕事は縮む。',
+  'やめることを決めるのも、立派な仕事。','完璧なプリントより、笑顔の朝。','困ったら「たのむ」。チームで回そう。',
+  '会議は30分。足りなければ次へ。','今日がんばった自分に、拍手。','家族や自分の時間も、大事な予定。',
+  '疲れた日は、早く寝るのがいちばんの準備。','「それ、子どものためになってる？」でふり返る。'
+];
+
+/* やめる・へらす・たのむ アイデア集（c: both/es/jhs） */
+const IDEAS=[
+ ['class','both','✏️','小テストはその場で自己採点','答えを配って子ども自身が丸つけ。間違いに自分で気づけて、学びにもなる。'],
+ ['class','both','📒','ノート点検は単元末に1回','毎時間の回収をやめ、見るポイントをしぼって単元の終わりにまとめて見る。'],
+ ['class','both','🏠','宿題の丸つけは子どもに任せる','解答を配布・掲示して自己採点に。先生は提出の確認と気になる子のフォローだけ。'],
+ ['class','both','🎯','評価の「記録に残す場面」をしぼる','毎時間記録せず、単元で2〜3回の大事な場面だけ記録する。'],
+ ['class','both','🤖','自動採点を使う','デジタルドリルやフォームのテストで、採点と集計をまかせる。'],
+ ['class','both','🗃️','授業プリントは学年で共有','共有フォルダに入れて、作るのは1人・使うのはみんな。'],
+ ['class','both','💮','コメントはスタンプと一言で','長いコメントをやめて、スタンプ＋一言。子どもは十分うれしい。'],
+ ['class','both','📝','指導案は略案でOKに','校内研などの指導案はA4・1枚の略案を基本にする。'],
+ ['home','both','📰','学級通信は月1回＋テンプレ','回数を決め、毎回同じ型に流しこむだけにする。'],
+ ['home','both','🤖','通信・所見・お知らせの下書きはAIで','下書きを生成して、先生は確認と仕上げだけ。個人情報は入れない。'],
+ ['home','es','📓','連絡帳の毎日返信をやめる','用件があるときだけ返信。日々の連絡は配信アプリで。'],
+ ['home','both','🖼️','掲示物は貼りっぱなしにできる形に','年間を通して使える掲示にし、季節ごとの作り直しをやめる。'],
+ ['home','both','🎪','行事の練習回数を見直す','運動会・合唱などの練習時間を前年より減らし、本番の質より子どもの負担を優先。'],
+ ['home','both','🎀','行事の飾りつけを最小限に','手作りの装飾をやめ、使い回せる物にする。'],
+ ['home','both','📗','日記・生活ノートは週1回に','毎日の回収・コメントをやめ、回数を減らす。'],
+ ['home','both','🧾','所見は学年末の1回に','通知表の所見を年1回にし、学期ごとの作成をやめる。'],
+ ['office','both','⏱️','会議は終わる時刻を先に決める','30分を基本に。決まらないことは次回かチャットへ。'],
+ ['office','both','📄','会議資料は前日に配信','読めばわかることは読み上げない。会議は話し合うことだけ。'],
+ ['office','both','💬','打合せは週1回、あとはチャット','毎朝の打合せをやめ、連絡は掲示板・チャットに書いておく。'],
+ ['office','both','🖊️','押印をやめてフォーム・電子で','回覧・押印・紙の決裁をデジタルに置きかえる。'],
+ ['office','both','📊','調査・アンケートはフォームで集計','紙で集めて手で数えるのをやめる。'],
+ ['office','both','📁','文書は去年のファイルをひな形に','毎年ゼロから作らず、日付と名前を変えるだけにする。'],
+ ['office','both','🖨️','印刷は学年でまとめて前日までに','朝の印刷機待ちをなくす。'],
+ ['office','both','💴','集金は口座引き落とし・業者へ','現金の集金・管理を先生の仕事から外す。'],
+ ['parent','both','☎️','勤務時間外は留守番電話に','夕方以降・休日は留守番電話。急ぎは教育委員会などの窓口へ。'],
+ ['parent','both','📱','欠席連絡はWebフォームで','朝の電話対応をなくし、一覧で確認できるようにする。'],
+ ['parent','both','📢','保護者連絡は一斉配信で','手紙の配布・回収を減らし、配信アプリで届ける。'],
+ ['parent','both','🚪','家庭訪問を希望制・面談に','全戸訪問をやめ、希望する家庭だけ、または学校での面談に。'],
+ ['parent','both','🌙','夜の見回り・地域行事は学校以外へ','登下校の見守りや夜間の対応は、地域や関係機関と分担する。'],
+ ['club','jhs','🛌','休養日を週2日以上とる','平日1日・土日1日の休み、平日2時間・休日3時間ほどを目安にする。'],
+ ['club','jhs','🏟️','地域クラブの情報を集める','地域移行・地域連携の動きを学校で共有し、相談の窓口を決める。'],
+ ['club','jhs','📋','練習メニューは生徒にまかせる','キャプテン中心にメニューを決めて共有。先生は安全の確認に回る。'],
+ ['club','jhs','🧑‍🤝‍🧑','部活動指導員・外部コーチを使う','技術指導や引率を、指導員や地域の人と分担する。'],
+ ['club','jhs','🚌','大会の引率・審判の分担を見直す','同じ先生に偏らないよう、年間で当番を決める。'],
+ ['self','both','📣','朝、帰る時刻を宣言する','職員室やアプリで「今日は17時に帰ります」と言うだけで、ぐっと帰りやすくなる。'],
+ ['self','both','3️⃣','「今日やる」は3つまで','4つ目からは「明日でいい」へ。終わらなかったら明日の自分に任せる。'],
+ ['self','both','🔕','15分の集中タイムをつくる','「集中中」の札を置いて、話しかけない時間を決める。'],
+ ['self','both','🎯','完璧より7割で出す','書類や掲示は7割で提出。直すのは言われてからで十分。'],
+ ['self','both','🗓️','学年で「定時退勤日」をそろえる','週1回、学年みんなで帰る日を決めると帰りやすい。'],
+ ['self','both','🍙','休憩時間はちゃんと休む','5分でもいいので、仕事をしない時間を毎日とる。'],
+];
+const ICAT=[['all','すべて'],['class','授業・評価'],['home','学級・行事'],['office','事務・会議'],['parent','保護者・地域'],['club','部活動'],['self','自分の習慣']];
+
+/* ================= 状態 ================= */
+const DEF={
+  set:{ok:false,school:'es',start:'08:15',end:'16:45',rest:45,grace:10,weekend:[0,6],goal:45,salary:0,notify:false,banner:'きょうも 定時に カエろう！'},
+  days:{}, tasks:[], ideas:{}, dropped:0, tab:'home'
+};
+let S;
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  S=Object.assign(structuredClone(DEF),S);
+  S.set=Object.assign(structuredClone(DEF.set),S.set||{});
+  // 終わった「今日やる」は翌日に片づける
+  const t=dkey();
+  S.tasks=(S.tasks||[]).filter(x=>!(x.done&&x.doneAt&&x.doneAt<t));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした（容量やプライベートモードを確認）')}}
+load();
+
+/* ================= 計算 ================= */
+const today=()=>dkey();
+function isOff(k,d){if(d&&typeof d.off==='boolean')return d.off;return S.set.weekend.includes(parseKey(k).getDay())}
+function outM(k,d){if(!d||!d.in)return null;if(d.out)return toM(d.out);if(k===today())return nowM();return null}
+function stayM(k,d){const i=d&&toM(d.in),o=outM(k,d);if(i==null||o==null)return 0;return Math.max(0,o-i)}
+function otM(k,d){
+  if(!d||!d.in)return 0;
+  const i=toM(d.in),o=outM(k,d);if(o==null)return 0;
+  if(o<=i)return 0;
+  if(isOff(k,d))return o-i;
+  const s=toM(S.set.start),e=toM(S.set.end);
+  let ot=Math.max(0,Math.min(s,o)-i)+Math.max(0,o-Math.max(e,i));
+  if(d.noBreak)ot+=+S.set.rest||0;
+  return ot;
+}
+function isKaeru(k,d){return !!(d&&d.in&&d.out&&!isOff(k,d)&&toM(d.out)<=toM(S.set.end)+(+S.set.grace||0)&&!d.noBreak)}
+function streak(){
+  const t=today();
+  const ks=Object.keys(S.days).filter(k=>k<=t&&S.days[k].in&&!isOff(k,S.days[k])).sort().reverse();
+  let n=0;for(const k of ks){const d=S.days[k];if(k===t&&!d.out)continue;if(isKaeru(k,d))n++;else break}
+  return n;
+}
+function monthStats(y,m){ // m:0-11
+  const pre=`${y}-${pad(m+1)}-`,t=today();
+  const ks=Object.keys(S.days).filter(k=>k.startsWith(pre)&&k<=t&&S.days[k].in).sort();
+  let ot=0,kaeru=0,wd=0,wdOt=0,offOt=0,outs=[],tags={},open=0;
+  for(const k of ks){
+    const d=S.days[k],o=otM(k,d);ot+=o;
+    if(!d.out&&k!==t)open++;
+    if(isOff(k,d))offOt+=o;else{wd++;wdOt+=o;if(d.out)outs.push(toM(d.out))}
+    if(isKaeru(k,d))kaeru++;
+    if(o>0&&d.out){const tg=(d.tags&&d.tags.length)?d.tags:['other'];tg.forEach(x=>tags[x]=(tags[x]||0)+o/tg.length)}
+  }
+  // 月末の見込み（今月のみ・勤務日の記録3日以上）
+  let fc=null;const now=new Date();
+  if(y===now.getFullYear()&&m===now.getMonth()&&wd>=3){
+    let total=0;const last=new Date(y,m+1,0).getDate();
+    for(let i=1;i<=last;i++){if(!S.set.weekend.includes(new Date(y,m,i).getDay()))total++}
+    fc=wdOt/wd*total+offOt;
+  }
+  const avgOut=outs.length?outs.reduce((a,b)=>a+b,0)/outs.length:null;
+  return {ks,ot,kaeru,wd,days:ks.length,fc,avgOut,tags,open};
+}
+function fyStats(){ // 年度（4月はじまり）
+  const now=new Date();const fy=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
+  const from=`${fy}-04-01`,to=`${fy+1}-03-31`,t=today();let ot=0,over=0;const per={};
+  for(const k in S.days){if(k>=from&&k<=to&&k<=t){const o=otM(k,S.days[k]);ot+=o;const mk=k.slice(0,7);per[mk]=(per[mk]||0)+o}}
+  for(const mk in per)if(per[mk]>S.set.goal*60)over++;
+  return {fy,ot,over};
+}
+function phase(){
+  const k=today(),d=S.days[k];
+  if(!d||!d.in)return 'before';
+  if(d.out)return 'done';
+  if(isOff(k,d))return 'offwork';
+  return nowM()>=toM(S.set.end)?'over':'work';
+}
+
+/* ================= カエル ================= */
+function frogSVG(mood='calm',cls='frog-svg'){
+  const G='#3dbb7a',G2='#2a9d63',B='#d3f3df',K='#1d2b22';
+  let s=`<svg viewBox="0 -10 200 190" class="${cls}" aria-hidden="true">`;
+  if(mood==='party')s+=`<path d="M100 -6 L118 36 L82 36Z" fill="#ffcc33"/><circle cx="100" cy="-6" r="6" fill="#ff5d6c"/><path d="M89 22 L111 22" stroke="#ff5d6c" stroke-width="4"/>`;
+  s+=`<ellipse cx="42" cy="162" rx="30" ry="12" fill="${G2}"/><ellipse cx="158" cy="162" rx="30" ry="12" fill="${G2}"/>`;
+  s+=`<ellipse cx="100" cy="115" rx="84" ry="58" fill="${G}"/>`;
+  s+=`<circle cx="58" cy="58" r="33" fill="${G}"/><circle cx="142" cy="58" r="33" fill="${G}"/>`;
+  s+=`<ellipse cx="100" cy="140" rx="50" ry="28" fill="${B}"/>`;
+  const eye=(x)=>{
+    if(mood==='happy'||mood==='party')return `<path d="M${x-14} 64 Q${x} 44 ${x+14} 64" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    if(mood==='sleep')return `<path d="M${x-14} 58 Q${x} 70 ${x+14} 58" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    let e=`<circle cx="${x}" cy="58" r="21" fill="#fff"/><circle cx="${x+2}" cy="${mood==='tired'?64:60}" r="10" fill="${K}"/><circle cx="${x+6}" cy="${mood==='tired'?60:55}" r="3.5" fill="#fff"/>`;
+    if(mood==='tired')e+=`<path d="M${x-22} 58 A22 22 0 0 1 ${x+22} 58 Z" fill="${G2}"/>`;
+    return e;
+  };
+  s+=eye(58)+eye(142);
+  s+=`<ellipse cx="40" cy="106" rx="13" ry="8" fill="#ff9bb0" opacity=".75"/><ellipse cx="160" cy="106" rx="13" ry="8" fill="#ff9bb0" opacity=".75"/>`;
+  const M={
+    happy:`<path d="M72 98 Q100 132 128 98 Q100 110 72 98Z" fill="#c2405a"/>`,
+    party:`<path d="M70 96 Q100 136 130 96 Q100 110 70 96Z" fill="#c2405a"/>`,
+    calm:`<path d="M80 104 Q100 118 120 104" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    sweat:`<path d="M80 110 Q90 102 100 110 Q110 118 120 110" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    tired:`<path d="M84 114 Q100 104 116 114" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    sleep:`<ellipse cx="100" cy="110" rx="6" ry="7" fill="${K}"/>`
+  };
+  s+=M[mood]||M.calm;
+  if(mood==='sweat'||mood==='tired')s+=`<path d="M176 30 Q186 50 176 58 Q166 50 176 30Z" fill="#7cc8ff"/>`+(mood==='tired'?`<path d="M18 40 Q26 56 18 62 Q10 56 18 40Z" fill="#7cc8ff"/>`:'');
+  if(mood==='sleep')s+=`<text x="168" y="30" font-size="26" font-weight="900" fill="#7aa">Z</text><text x="186" y="8" font-size="18" font-weight="900" fill="#7aa">z</text>`;
+  return s+'</svg>';
+}
+function moodNow(){
+  const p=phase(),k=today(),d=S.days[k];
+  if(p==='before'){const h=new Date().getHours();return (h>=21||h<5)?'sleep':'happy'}
+  if(p==='work'){if(d.target&&nowM()>toM(d.target))return 'sweat';return 'calm'}
+  if(p==='offwork')return 'sweat';
+  if(p==='over'){const o=nowM()-toM(S.set.end);return o>=60?'tired':'sweat'}
+  if(isKaeru(k,d)||(d.target&&toM(d.out)<=toM(d.target)))return 'party';
+  return otM(k,d)>=120?'tired':'calm';
+}
+
+/* ================= 画面の外枠 ================= */
+const TABS=[['home','🐸','きょう'],['log','📅','きろく'],['cut','✂️','へらす'],['set','⚙️','せってい']];
+function renderShell(){
+  $('#logo').innerHTML=`${frogSVG('happy','')}<div>テイジカエル<small>定時に カエろう</small></div>`;
+  const d=new Date();$('#hdate').innerHTML=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）<br><span id="hclock" style="font-variant-numeric:tabular-nums">${hm()}</span>`;
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+}
+function render(){
+  renderShell();
+  const v=$('#view');
+  ({home:renderHome,log:renderLog,cut:renderCut,set:renderSet}[S.tab]||renderHome)(v);
+  tick();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;save();render();scrollTo(0,0)});
+
+/* ================= きょう ================= */
+let LOGM=null; // きろくで見ている月
+function renderHome(v){
+  const k=today(),d=S.days[k]||{},p=phase(),off=isOff(k,d),st=streak(),ms=monthStats(new Date().getFullYear(),new Date().getMonth());
+  const end=S.set.end;
+  let inner='';
+  if(p==='before'){
+    const h=new Date().getHours();
+    const g=h<11?'おはようございます！':h<17?'こんにちは！':'おつかれさまです！';
+    inner=`<div class="greet">${g}</div>
+      <div class="ringbox">${ringSVG(0,'#22b573')}<div class="frog" id="frogbox">${frogSVG(moodNow())}</div></div>
+      ${off?`<div class="status">今日はお休みの日です。ゆっくり休んでね🐸</div>
+        <div class="row" style="justify-content:center"><button class="btn sm ghost" data-act="in">休日出勤を記録する</button></div>`
+      :`<div class="status">今日の定時は <b>${end}</b>${st?` ／ <span class="chip gold">🔥 定時カエル ${st}日連続中</span>`:''}</div>
+        <button class="btn main big" data-act="in">出勤した！</button>`}
+      <div style="margin-top:10px"><button class="link small" data-act="edit" data-k="${k}">時刻を入力する</button></div>`;
+  }else if(p==='work'||p==='over'||p==='offwork'){
+    inner=`<div class="ringbox">${ringSVG(0,'#22b573')}<div class="frog" id="frogbox">${frogSVG(moodNow())}</div></div>
+      <div class="cd" id="cd">--:--</div><div class="cdlabel" id="cdl"></div>
+      <div class="status tgt" id="tgtline">${targetLine(d)}</div>
+      ${p==='work'?`<button class="btn ghost" data-act="out">退勤する</button>`:`<button class="btn warn big pulse" data-act="out">カエる！（退勤）</button>`}
+      <div class="small muted" style="margin-top:10px">出勤 ${d.in}　<button class="link small" data-act="edit" data-k="${k}">修正</button></div>`;
+  }else{
+    const ot=otM(k,d),ok=isKaeru(k,d),tg=d.target&&toM(d.out)<=toM(d.target);
+    inner=`<div class="ringbox">${ringSVG(1,ok?'#ffcf3f':'#22b573')}<div class="frog" id="frogbox">${frogSVG(moodNow())}</div></div>
+      ${ok?`<div class="result-title ok">定時カエル成功！</div><div class="status">${st>1?`<span class="chip gold">🔥 ${st}日連続</span> `:''}${d.out} に退勤。すばらしい！</div>`
+        :tg?`<div class="result-title ok">宣言どおりカエれた！</div><div class="status">${d.target} の宣言に対して ${d.out} に退勤</div>`
+        :off?`<div class="result-title">休日出勤 おつかれさま</div><div class="status">${d.in}〜${d.out}（${fmtHM(ot)}）</div>`
+        :`<div class="result-title">おつかれさまでした</div><div class="status">今日の時間外 <b>${fmtHM(ot)}</b>（${d.in}〜${d.out}）</div>`}
+      ${ot>0?`<div class="small muted">時間外は何をしていましたか？（いくつでも）</div>
+        <div class="tags">${tagChips(d)}</div>`:''}
+      <div class="row" style="justify-content:center;margin-top:6px">
+        <button class="btn main" data-act="share" data-mode="day">📸 シェア画像</button>
+        <button class="btn ghost sm" data-act="edit" data-k="${k}">修正</button>
+      </div>`;
+  }
+  const pct=Math.min(100,ms.ot/(S.set.goal*60)*100);
+  v.innerHTML=`
+  <section class="card hero ph-${p==='offwork'?'over':p}" id="hero">${inner}</section>
+
+  <section class="card" id="sortcard">
+    <h2>🗂️ 今日のしわけ <span class="sub">やらないことを決めると、早く帰れる</span></h2>
+    <div class="addrow"><input id="tin" placeholder="やること（例：学年会の資料）" maxlength="60" enterkeyhint="done"><button class="btn main sm" data-act="tadd">追加</button></div>
+    <div class="boxes">
+      ${taskBox('today','✅ 今日やる','3つまで')}
+      ${taskBox('later','🌙 明日でいい','明日の自分に任せる')}
+      ${taskBox('drop','🗑️ やめる・たのむ','手放すと気持ちが軽い')}
+    </div>
+    ${S.dropped?`<div class="small muted" style="margin-top:8px">これまでに手放した仕事：<b>${S.dropped}件</b> 🎉</div>`:''}
+  </section>
+
+  <section class="card" id="monthcard">
+    <h2>📈 今月のようす <span class="sub"><button class="link small" data-act="gotolog">くわしく</button></span></h2>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div><span class="muted small">時間外</span> <b style="font-size:24px">${h1(ms.ot)}</b><span class="small">時間</span> <span class="muted small">／ 上限の目安 ${S.set.goal}時間</span></div>
+      <div><span class="chip">🐸 定時カエル ${ms.kaeru}日</span></div>
+    </div>
+    <div class="gauge"><i style="width:${pct}%;background:${gcol(pct)}"></i></div>
+    ${ms.fc!=null?`<div class="gl"><span>このペースだと月末 約${h1(ms.fc)}時間</span><span>${ms.fc>S.set.goal*60?'⚠️ 上限をこえそう':'👍 上限内'}</span></div>`:''}
+  </section>
+
+  <section class="card" style="display:flex;gap:12px;align-items:center">
+    <div style="font-size:30px">💡</div><div style="flex:1"><b id="tip">${TIPS[new Date().getDate()%TIPS.length]}</b></div>
+  </section>
+  <section class="card" id="staffcard" style="display:flex;gap:12px;align-items:center">
+    <div style="font-size:30px">📺</div>
+    <div style="flex:1"><b>職員室モード</b><div class="small muted">職員室のテレビに映すと、みんなで定時を意識できます</div></div>
+    <button class="btn sm" data-act="staff">映す</button>
+  </section>
+  <section class="card" id="distcard" style="display:flex;gap:12px;align-items:center">
+    <div style="font-size:30px">📣</div>
+    <div style="flex:1"><b>同僚の先生に配る</b><div class="small muted">QRコード・リンク・A4の紹介チラシで、学校のみんなに広げよう</div></div>
+    <button class="btn sm" data-act="dist">配る</button>
+  </section>`;
+}
+function ringSVG(p,col){
+  const C=2*Math.PI*112;
+  return `<svg class="ring" viewBox="0 0 250 250"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--line)" stroke-width="14"/>
+  <circle id="ringfg" cx="125" cy="125" r="112" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" style="transition:stroke-dashoffset .8s,stroke .5s"/></svg>`;
+}
+function targetLine(d){
+  if(d.target)return `📣 <b>${d.target}</b> に帰る！と宣言中 <button class="link small" data-act="tgtclear">取り消す</button>`;
+  return `<span class="small muted">📣 帰る宣言：</span> <input type="time" id="tgtin" value="${defTarget()}" aria-label="帰る時刻"> <button class="btn sm" data-act="tgtset">宣言する</button>`;
+}
+function defTarget(){const e=toM(S.set.end),n=nowM();if(n<e)return S.set.end;const m=Math.min(23*60+30,Math.ceil((n+10)/30)*30);return `${pad(Math.floor(m/60))}:${pad(m%60)}`}
+function tagChips(d){
+  const tg=d.tags||[];
+  return TAGS.filter(t=>!(t[0]==='club'&&S.set.school==='es')).map(t=>`<button class="chip ${tg.includes(t[0])?'on':''}" data-act="tag" data-t="${t[0]}">${t[2]} ${t[1]}</button>`).join('');
+}
+function taskBox(box,title,hint){
+  const list=S.tasks.filter(t=>t.box===box);
+  const mv={today:[['later','明日へ'],['drop','やめる']],later:[['today','今日へ'],['drop','やめる']],drop:[['later','もどす']]};
+  return `<div class="box ${box}"><h3>${title}<span class="cnt">${box==='today'?`${list.filter(t=>!t.done).length}/3`:hint}</span></h3>
+  ${list.length?list.map(t=>`<div class="task ${t.done?'done':''}">
+    ${box==='drop'?'<span style="font-size:18px">🫧</span>':`<button class="chk ${t.done?'on':''}" data-act="tdone" data-id="${t.id}" aria-label="できた">${t.done?'✓':''}</button>`}
+    <span class="t">${esc(t.t)}</span>
+    ${t.done?`<button class="mv" data-act="tdel" data-id="${t.id}">けす</button>`:mv[box].map(m=>`<button class="mv" data-act="tmv" data-id="${t.id}" data-to="${m[0]}">${m[1]}</button>`).join('')+(box==='drop'?`<button class="mv" data-act="tlet" data-id="${t.id}" style="background:var(--g);color:#fff;border-color:var(--g)">手放した！</button>`:'')}
+  </div>`).join(''):`<div class="empty">${box==='today'?'大事なことを3つまで':box==='later'?'今日でなくていいこと':'やめる・人にたのむこと'}</div>`}
+  </div>`;
+}
+function gcol(p){return p<60?'var(--g)':p<85?'var(--y)':p<100?'var(--o)':'var(--r)'}
+
+/* ================= 時計の更新 ================= */
+let lastDay=dkey(),notified={};
+function tick(){
+  if(dkey()!==lastDay){lastDay=dkey();load();render();return}
+  const hc=$('#hclock');if(hc)hc.textContent=hm();
+  if(S.tab==='home'){
+    const p=phase(),k=today(),d=S.days[k]||{};
+    const cd=$('#cd'),cdl=$('#cdl'),ring=$('#ringfg');
+    if(cd&&(p==='work'||p==='over'||p==='offwork')){
+      const n=new Date(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+      const e=toM(S.set.end)*60,s=toM(S.set.start)*60,C=2*Math.PI*112;
+      if(p==='work'){
+        cd.textContent=hms(e-sec);cd.className='cd';cdl.textContent=`定時 ${S.set.end} まで あと`;
+        const st=Math.min(s,toM(d.in)*60);ring.style.strokeDashoffset=C*(1-Math.min(1,Math.max(0,(sec-st)/(e-st))));ring.style.stroke='#22b573';
+      }else if(p==='over'){
+        cd.textContent='+'+hms(sec-e);cd.className='cd red';cdl.textContent=`定時 ${S.set.end} を すぎています`;
+        ring.style.strokeDashoffset=C*(1-Math.min(1,(sec-e)/7200));ring.style.stroke='#ff5d6c';
+      }else{
+        cd.textContent=hms(sec-toM(d.in)*60);cd.className='cd';cdl.textContent='休日出勤中（ぜんぶ時間外）';
+        ring.style.strokeDashoffset=C*(1-Math.min(1,(sec-toM(d.in)*60)/14400));ring.style.stroke='#9b7bff';
+      }
+      const fb=$('#frogbox');const md=moodNow();if(fb&&fb.dataset.m!==md){fb.dataset.m=md;fb.innerHTML=frogSVG(md)}
+      // 状態が変わったら描きなおす
+      const hero=$('#hero');if(hero&&!hero.classList.contains('ph-'+(p==='offwork'?'over':p))&&!(document.activeElement&&document.activeElement.closest('#hero')))renderHomeOnly();
+    }
+  }
+  if(document.getElementById('staff'))staffTick();
+  // 通知（アプリを開いているあいだ）
+  if(S.set.notify&&'Notification' in window&&Notification.permission==='granted'){
+    const k=today(),d=S.days[k],m=Math.floor(nowM()),e=toM(S.set.end);
+    if(d&&d.in&&!d.out&&!isOff(k,d)){
+      const fire=(id,msg)=>{if(notified[k+id])return;notified[k+id]=1;try{new Notification('テイジカエル',{body:msg,icon:'icon-192.png'})}catch(_){}};
+      if(m===e-15)fire('a','定時まで あと15分🐸 そろそろ片づけはじめよう');
+      if(m===e)fire('b','定時になりました！カエろう🐸');
+      if(d.target&&m===toM(d.target))fire('c',`宣言した ${d.target} になりました。カエろう！`);
+    }
+  }
+}
+function renderHomeOnly(){if(S.tab==='home'){renderHome($('#view'));tick()}}
+setInterval(tick,1000);
+
+/* ================= 操作（きょう） ================= */
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,k=today();
+  const day=()=>S.days[k]||(S.days[k]={});
+  if(a==='in'){const d=day();d.in=hm();delete d.out;save();renderHomeOnly();toast(`${d.in} 出勤。今日もいってらっしゃい！`)}
+  else if(a==='out'){
+    const d=day();d.out=hm();if(toM(d.out)<toM(d.in))d.out=d.in;save();renderHomeOnly();
+    if(isKaeru(k,d)||(d.target&&toM(d.out)<=toM(d.target))){confetti();const fb=$('#frogbox');fb&&fb.classList.add('hop')}
+  }
+  else if(a==='tgtset'){const v=$('#tgtin').value;if(!v)return;day().target=v;save();renderHomeOnly();toast(`${v} に帰ると宣言しました📣`)}
+  else if(a==='tgtclear'){delete day().target;save();renderHomeOnly()}
+  else if(a==='tag'){const d=day();d.tags=d.tags||[];const t=b.dataset.t;d.tags=d.tags.includes(t)?d.tags.filter(x=>x!==t):[...d.tags,t];save();b.classList.toggle('on')}
+  else if(a==='tadd')addTask();
+  else if(a==='tdone'){const t=S.tasks.find(x=>x.id===b.dataset.id);if(t){t.done=!t.done;t.doneAt=t.done?k:null;save();renderHomeOnly();if(t.done)toast('できた！えらい🐸')}}
+  else if(a==='tmv'){const t=S.tasks.find(x=>x.id===b.dataset.id);if(!t)return;
+    if(b.dataset.to==='today'&&S.tasks.filter(x=>x.box==='today'&&!x.done).length>=3){toast('「今日やる」は3つまで。どれかを明日へ回そう');return}
+    t.box=b.dataset.to;save();renderHomeOnly()}
+  else if(a==='tlet'){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.id);S.dropped=(S.dropped||0)+1;save();renderHomeOnly();toast('手放した！その分、早く帰れる🐸')}
+  else if(a==='tdel'){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.id);save();renderHomeOnly()}
+  else if(a==='gotolog'){S.tab='log';save();render();scrollTo(0,0)}
+  else if(a==='staff')openStaff();
+  else if(a==='share')openShare(b.dataset.mode);
+  else if(a==='edit')openDay(b.dataset.k);
+  // きろく
+  else if(a==='mprev'||a==='mnext'){const [y,m]=LOGM;const d=new Date(y,m+(a==='mprev'?-1:1),1);LOGM=[d.getFullYear(),d.getMonth()];render()}
+  else if(a==='csv')downloadCSV();
+  else if(a==='print')printMonth();
+  // へらす
+  else if(a==='ifilter'){IF=b.dataset.f;render()}
+  else if(a==='idea'){const id=b.dataset.id,to=b.dataset.to;if(to==='none')delete S.ideas[id];else S.ideas[id]=to;save();render();if(to==='done'){confetti(['✂️','🎉','🐸'])}}
+  // せってい
+  else if(a==='school'){S.set.school=b.dataset.v;save();render()}
+  else if(a==='wk'){const n=+b.dataset.v;S.set.weekend=S.set.weekend.includes(n)?S.set.weekend.filter(x=>x!==n):[...S.set.weekend,n];save();render()}
+  else if(a==='notify')toggleNotify();
+  else if(a==='backup')backup();
+  else if(a==='restore')$('#restorefile').click();
+  else if(a==='wipe'){if(confirm('すべての記録と設定を消します。元に戻せません。よろしいですか？')){localStorage.removeItem(KEY);load();render();toast('消去しました')}}
+  else if(a==='welcome')openWelcome();
+  else if(a==='tour')startTour();
+  else if(a==='dist')openDist();
+});
+$('#view').addEventListener('keydown',e=>{if(e.target.id==='tin'&&e.key==='Enter'&&!e.isComposing)addTask()});
+function addTask(){
+  const i=$('#tin');const v=i.value.trim();if(!v)return;
+  const n=S.tasks.filter(x=>x.box==='today'&&!x.done).length;
+  const box=n>=3?'later':'today';
+  S.tasks.push({id:uid(),t:v,box,done:false,at:today()});save();renderHomeOnly();
+  if(box==='later')toast('「今日やる」は3つまで。「明日でいい」に入れました');
+  setTimeout(()=>{const x=$('#tin');x&&x.focus()},0);
+}
+
+/* ================= きろく ================= */
+function renderLog(v){
+  if(!LOGM){const n=new Date();LOGM=[n.getFullYear(),n.getMonth()]}
+  const [y,m]=LOGM,ms=monthStats(y,m),fy=fyStats(),goal=S.set.goal*60;
+  const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),t=today();
+  let cal=[...WD].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(first);
+  for(let i=1;i<=last;i++){
+    const k=`${y}-${pad(m+1)}-${pad(i)}`,d=S.days[k],fut=k>t;
+    let cls='cell',o='';
+    if(d&&d.in){
+      const ot=otM(k,d);
+      if(isOff(k,d)){cls+=' off';o=hmm(ot)}
+      else if(isKaeru(k,d)){cls+=' l0';o='🐸'}
+      else{cls+=ot<60?' l1':ot<120?' l2':' l3';o=d.out||k===t?'+'+hmm(ot):'退勤?'}
+    }else if(isOff(k,{}))o='<span class="muted">休</span>';
+    if(k===t)cls+=' today';if(fut)cls+=' fut';
+    cal+=`<button class="${cls}" ${fut?'disabled':`data-act="edit" data-k="${k}"`}><span class="n">${i}</span><span class="o">${o}</span></button>`;
+  }
+  const tagRows=Object.entries(ms.tags).sort((a,b)=>b[1]-a[1]);const tmax=tagRows.length?tagRows[0][1]:1;
+  const pct=Math.min(100,ms.ot/goal*100),fyp=Math.min(100,fy.ot/(S.set.goal*8*60)*100);
+  const wk=(toM(S.set.end)-toM(S.set.start)-(+S.set.rest||0))*5/60;
+  const hourly=S.set.salary>0&&wk>0?S.set.salary*12/(52*wk):0;
+  v.innerHTML=`
+  <div class="monthnav"><button data-act="mprev" aria-label="前の月">‹</button><b>${y}年${m+1}月</b><button data-act="mnext" aria-label="次の月">›</button></div>
+  <section class="card">
+    <div class="tiles">
+      <div class="tile"><div class="k">時間外の合計</div><div class="v">${h1(ms.ot)}<small>時間</small></div></div>
+      <div class="tile"><div class="k">定時カエル</div><div class="v">${ms.kaeru}<small>日 / ${ms.wd}日</small></div></div>
+      <div class="tile"><div class="k">平均の退勤時刻</div><div class="v">${ms.avgOut!=null?hmm(ms.avgOut):'—'}</div></div>
+      <div class="tile"><div class="k">${ms.fc!=null?'月末の見込み':'1日あたり'}</div><div class="v">${ms.fc!=null?h1(ms.fc)+'<small>時間</small>':ms.days?fmtHM(ms.ot/ms.days).replace('時間','<small>時間</small>').replace('分','<small>分</small>'):'—'}</div></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="small" style="font-weight:800;margin-bottom:4px">上限の目安（月${S.set.goal}時間）まで</div>
+      <div class="gauge"><i style="width:${pct}%;background:${gcol(pct)}"></i></div>
+      <div class="gl"><span>${h1(ms.ot)}時間</span><span>${ms.ot>=goal?`⚠️ ${h1(ms.ot-goal)}時間オーバー`:`あと ${h1(goal-ms.ot)}時間`}</span></div>
+    </div>
+    ${ms.open?`<div class="small" style="margin-top:8px;color:var(--o);font-weight:700">⚠️ 退勤が記録されていない日が ${ms.open}日 あります（カレンダーから入力できます）</div>`:''}
+  </section>
+  <section class="card" id="calcard">
+    <h2>📅 カレンダー <span class="sub">日付をタップで修正</span></h2>
+    <div class="cal">${cal}</div>
+    <div class="legend"><span><i style="background:#d8f5e4"></i>🐸定時</span><span><i style="background:#fff3c4"></i>1時間未満</span><span><i style="background:#ffd9b5"></i>2時間未満</span><span><i style="background:#ffbcbc"></i>2時間以上</span><span><i style="background:#ebe4ff"></i>休日出勤</span></div>
+  </section>
+  <section class="card">
+    <h2>🧩 時間外の内訳</h2>
+    ${tagRows.length?`<div class="bars">${tagRows.map(([t,mm])=>`<div class="b"><span>${TAG[t][2]} ${TAG[t][1]}</span><span class="bar"><i style="width:${mm/tmax*100}%"></i></span><span class="v">${h1(mm)}h</span></div>`).join('')}</div>
+    <div class="small muted">退勤のあと「何をしていたか」を選ぶと、ここに集まります。学年会や職員会議で「どこを減らすか」の話し合いに使えます。</div>`
+    :'<div class="empty">まだ記録がありません。退勤したあとに「何をしていたか」を選ぶと、ここに集まります。</div>'}
+  </section>
+  <section class="card">
+    <h2>🗓️ ${fy.fy}年度の累計 <span class="sub">4月〜</span></h2>
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:24px">${h1(fy.ot)}</b>時間 <span class="muted small">／ 年間の目安 ${S.set.goal*8}時間</span></div>
+    ${fy.over?`<span class="chip" style="background:#ffe1e1;color:#b3262f">上限こえた月 ${fy.over}</span>`:''}</div>
+    <div class="gauge" style="margin-top:6px"><i style="width:${fyp}%;background:${gcol(fyp)}"></i></div>
+    <div class="small muted" style="margin-top:6px">国の指針の上限は「月45時間・年360時間」です。目安は せってい で変えられます。</div>
+  </section>
+  ${hourly?`<section class="card">
+    <h2>💴 もし残業代が出たら？ <span class="sub">参考の試算</span></h2>
+    <div class="money">約 ${Math.round(ms.ot/60*hourly*1.25).toLocaleString()} 円</div>
+    <div class="small muted">この月の時間外 ${h1(ms.ot)}時間 × 時給 約${Math.round(hourly).toLocaleString()}円 × 1.25 の単純計算です（月給 ${(+S.set.salary).toLocaleString()}円・週${wk.toFixed(2)}時間から計算）。実際の給与とは関係ありません。</div>
+  </section>`:''}
+  <section class="card" id="exportcard">
+    <h2>📤 書き出し・シェア</h2>
+    <div class="row">
+      <button class="btn main" data-act="share" data-mode="month">📸 今月のシェア画像</button>
+      <button class="btn" data-act="print">🖨️ 在校時間の表を印刷</button>
+      <button class="btn" data-act="csv">⬇️ CSV</button>
+    </div>
+    <div class="small muted" style="margin-top:8px">印刷・CSVは学校への勤務時間の報告の下書きに使えます。</div>
+  </section>`;
+}
+function monthRows(y,m){
+  const last=new Date(y,m+1,0).getDate(),rows=[];
+  for(let i=1;i<=last;i++){
+    const k=`${y}-${pad(m+1)}-${pad(i)}`,d=S.days[k];if(!d||!d.in)continue;
+    rows.push({k,i,wd:WD[new Date(y,m,i).getDay()],off:isOff(k,d),in:d.in,out:d.out||'',stay:d.out?stayM(k,d):null,ot:d.out?otM(k,d):null,nb:!!d.noBreak,tags:(d.tags||[]).map(t=>TAG[t][1]).join('・')});
+  }
+  return rows;
+}
+function downloadCSV(){
+  const [y,m]=LOGM,rows=monthRows(y,m);
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  let csv='日付,曜日,区分,出勤,退勤,在校時間,時間外(分),時間外(時:分),休憩とれず,時間外の内訳\n';
+  rows.forEach(r=>csv+=[r.k,r.wd,r.off?'休日':'勤務日',r.in,r.out,r.stay!=null?hmm(r.stay):'',r.ot!=null?Math.round(r.ot):'',r.ot!=null?hmm(r.ot):'',r.nb?'○':'',q(r.tags)].join(',')+'\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`テイジカエル_${y}年${m+1}月.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function printMonth(){
+  const [y,m]=LOGM,rows=monthRows(y,m),ms=monthStats(y,m);
+  $('#print').innerHTML=`<h1>${y}年${m+1}月 在校時間の記録</h1>
+  <p>勤務時間 ${S.set.start}〜${S.set.end}（休憩${S.set.rest}分）／ 時間外の合計 ${hmm(ms.ot)}（${h1(ms.ot)}時間）／ 定時退勤 ${ms.kaeru}日</p>
+  <table><tr><th>日</th><th>曜</th><th>区分</th><th>出勤</th><th>退勤</th><th>在校時間</th><th>時間外</th><th>休憩とれず</th><th>内訳</th></tr>
+  ${rows.map(r=>`<tr><td>${r.i}</td><td>${r.wd}</td><td>${r.off?'休日':'勤務日'}</td><td>${r.in}</td><td>${r.out||'未'}</td><td>${r.stay!=null?hmm(r.stay):''}</td><td>${r.ot!=null?hmm(r.ot):''}</td><td>${r.nb?'○':''}</td><td style="text-align:left">${esc(r.tags)}</td></tr>`).join('')}
+  </table><p style="font-size:9pt">テイジカエルで記録（自己申告の記録です）</p>`;
+  window.print();
+}
+
+/* ================= へらす ================= */
+let IF='all';
+function renderCut(v){
+  const sc=S.set.school;
+  const list=IDEAS.map((x,i)=>({id:'i'+i,cat:x[0],c:x[1],ic:x[2],t:x[3],d:x[4]})).filter(x=>(x.c==='both'||x.c===sc)&&(IF==='all'||x.cat===IF));
+  const all=IDEAS.filter(x=>x[1]==='both'||x[1]===sc).length;
+  const tried=Object.values(S.ideas).filter(x=>x==='trying').length,done=Object.values(S.ideas).filter(x=>x==='done').length;
+  v.innerHTML=`
+  <section class="card hero ph-before" id="cuthead" style="text-align:left">
+    <div class="row" style="flex-wrap:nowrap;gap:14px"><div style="width:90px;flex:none">${frogSVG(done?'party':'happy')}</div>
+    <div><div class="greet" style="margin:0">やめる・へらす・たのむ</div><div class="small muted">先生の仕事を軽くするアイデア ${all}個。気になるものを「やってみる」へ。学年や職員会議の話題にもどうぞ。</div></div></div>
+    <div class="tiles" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
+      <div class="tile"><div class="k">やってみる</div><div class="v">${tried}<small>個</small></div></div>
+      <div class="tile"><div class="k">できた！</div><div class="v">${done}<small>個</small></div></div>
+    </div>
+  </section>
+  <div class="filters">${ICAT.filter(c=>!(c[0]==='club'&&sc==='es')).map(c=>`<button class="chip ${IF===c[0]?'on':''}" data-act="ifilter" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <section class="card">
+    ${list.map(x=>{const s=S.ideas[x.id];return `<div class="idea ${s==='trying'?'trying':s==='done'?'done2':''}">
+      <div class="ic">${x.ic}</div><div class="bd"><div class="tt">${x.t}</div><div class="dd">${x.d}</div>
+      <div class="st">${s==='done'?`<span class="chip on">✓ できた！</span><button class="mv" data-act="idea" data-id="${x.id}" data-to="none">もどす</button>`
+        :s==='trying'?`<span class="chip" style="background:#dcefff">🚀 やってみる中</span><button class="mv" data-act="idea" data-id="${x.id}" data-to="done" style="background:var(--g);color:#fff;border-color:var(--g)">できた！</button><button class="mv" data-act="idea" data-id="${x.id}" data-to="none">やめる</button>`
+        :`<button class="mv" data-act="idea" data-id="${x.id}" data-to="trying">やってみる</button>`}</div></div></div>`}).join('')||'<div class="empty">この分類のアイデアはありません</div>'}
+  </section>
+  <div class="small muted" style="text-align:center;padding:4px 10px">どれを取り入れるかは、学校や地域の決まりに合わせて相談してください。</div>`;
+}
+
+/* ================= せってい ================= */
+function renderSet(v){
+  const s=S.set;
+  v.innerHTML=`
+  <section class="card" id="setwork">
+    <h2>🏫 勤務のこと</h2>
+    <div class="field"><label>学校</label><div class="seg"><button class="${s.school==='es'?'on':''}" data-act="school" data-v="es">小学校</button><button class="${s.school==='jhs'?'on':''}" data-act="school" data-v="jhs">中学校</button></div></div>
+    <div class="field"><label>勤務の開始</label><input type="time" data-set="start" value="${s.start}"></div>
+    <div class="field"><label>勤務の終了（定時）</label><input type="time" data-set="end" value="${s.end}"></div>
+    <div class="field"><label>休憩の時間<span class="hint">「休憩とれず」の日は時間外に足します</span></label><select data-set="rest">${[0,30,45,60].map(n=>`<option value="${n}" ${+s.rest===n?'selected':''}>${n}分</option>`).join('')}</select></div>
+    <div class="field"><label>定時カエルの判定<span class="hint">定時から何分までなら成功にするか</span></label><select data-set="grace">${[0,5,10,15,30].map(n=>`<option value="${n}" ${+s.grace===n?'selected':''}>${n?n+'分まで':'定時ぴったり'}</option>`).join('')}</select></div>
+    <div class="field"><label>週休日<span class="hint">この曜日の出勤は、ぜんぶ時間外</span></label><div class="wkd">${[...WD].map((w,i)=>`<button class="${s.weekend.includes(i)?'on':''}" data-act="wk" data-v="${i}">${w}</button>`).join('')}</div></div>
+    <div class="field"><label>月の上限の目安<span class="hint">国の指針は月45時間</span></label><select data-set="goal">${[20,30,40,45,60,80].map(n=>`<option value="${n}" ${+s.goal===n?'selected':''}>${n}時間</option>`).join('')}</select></div>
+  </section>
+  <section class="card">
+    <h2>🔔 お知らせ・表示</h2>
+    <div class="field"><label>定時の15分前に知らせる<span class="hint">アプリを開いているあいだ通知します</span></label><button class="btn sm ${s.notify?'main':''}" data-act="notify">${s.notify?'オン':'オフ'}</button></div>
+    <div class="field"><label>職員室モードの一言</label><input type="text" data-set="banner" value="${esc(s.banner)}" maxlength="30"></div>
+    <div class="field"><label>月給（本給）<span class="hint">入れると「もし残業代が出たら」を試算（任意）</span></label><input type="number" data-set="salary" value="${s.salary||''}" placeholder="例 300000" min="0" step="1000" inputmode="numeric"></div>
+  </section>
+  <section class="card" id="setdist">
+    <h2>📣 使い方・配布</h2>
+    <div class="row"><button class="btn main" data-act="tour">▶ 使い方ツアー</button><button class="btn" data-act="dist">同僚に配る（QR・チラシ）</button></div>
+  </section>
+  <section class="card" id="setdata">
+    <h2>💾 データ</h2>
+    <div class="small muted" style="margin-bottom:10px">記録はこの端末のブラウザの中だけに保存され、どこにも送信されません。機種変更のときはバックアップを使ってください。</div>
+    <div class="row"><button class="btn" data-act="backup">バックアップを保存</button><button class="btn" data-act="restore">バックアップから戻す</button><button class="btn ghost sm" data-act="welcome">はじめの案内</button></div>
+    <input type="file" id="restorefile" accept=".json,application/json" class="hide">
+    <div style="margin-top:14px"><button class="link small" data-act="wipe" style="color:var(--r)">すべて消去する</button></div>
+  </section>
+  <div class="small muted" style="text-align:center;padding:6px">テイジカエル v1.1 ／ 先生が定時にカエるための無料アプリ 🐸</div>`;
+}
+$('#view').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.set){const k=el.dataset.set;let val=el.value;if(['rest','grace','goal','salary'].includes(k))val=Math.max(0,+val||0);
+    if((k==='start'||k==='end')&&!val)return;S.set[k]=val;
+    if(k==='end'&&toM(S.set.end)<=toM(S.set.start)){toast('終了は開始より後にしてください');S.set.end=DEF.set.end}
+    save();toast('保存しました')}
+  if(el.id==='restorefile'&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='teiji-kaeru'||!j.data)throw 0;
+    if(!confirm('いまの記録を、バックアップの内容に置きかえます。よろしいですか？'))return;
+    localStorage.setItem(KEY,JSON.stringify(j.data));load();render();toast('バックアップから戻しました')}catch(_){alert('テイジカエルのバックアップファイルではないようです')}};r.readAsText(el.files[0]);el.value=''}
+});
+function backup(){
+  const blob=new Blob([JSON.stringify({app:'teiji-kaeru',v:1,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`テイジカエル_バックアップ_${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function toggleNotify(){
+  if(S.set.notify){S.set.notify=false;save();render();return}
+  if(!('Notification' in window)){alert('この端末・ブラウザは通知に対応していません');return}
+  const p=await Notification.requestPermission();
+  if(p==='granted'){S.set.notify=true;save();render();toast('定時の15分前と定時に知らせます')}else alert('通知が許可されませんでした。ブラウザの設定から許可できます。');
+}
+
+/* ================= 日の修正シート ================= */
+function sheet(html){
+  const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${html}</div>`;
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg;
+}
+function openDay(k){
+  const d=Object.assign({},S.days[k]||{}),dt=parseKey(k);
+  const off=isOff(k,d);
+  const bg=sheet(`<h3>${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）の記録</h3>
+    <div class="field"><label>出勤</label><input type="time" id="e_in" value="${d.in||''}"></div>
+    <div class="field"><label>退勤</label><input type="time" id="e_out" value="${d.out||''}"></div>
+    <div class="field"><label>休日（週休日・祝日など）<span class="hint">オンにすると、在校時間はぜんぶ時間外</span></label><input type="checkbox" id="e_off" ${off?'checked':''} style="width:24px;height:24px"></div>
+    <div class="field"><label>休憩がとれなかった<span class="hint">休憩${S.set.rest}分を時間外に足す</span></label><input type="checkbox" id="e_nb" ${d.noBreak?'checked':''} style="width:24px;height:24px"></div>
+    <div class="small" style="font-weight:700;margin:8px 0 4px">時間外にしていたこと</div>
+    <div class="tags" style="justify-content:flex-start" id="e_tags">${TAGS.filter(t=>!(t[0]==='club'&&S.set.school==='es')).map(t=>`<button class="chip ${(d.tags||[]).includes(t[0])?'on':''}" data-t="${t[0]}">${t[2]} ${t[1]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <button class="link small" id="e_del" style="color:var(--r)">この日の記録を消す</button>
+      <div class="row"><button class="btn ghost sm" id="e_cancel">やめる</button><button class="btn main" id="e_save">保存</button></div>
+    </div>`);
+  bg.querySelector('#e_tags').addEventListener('click',e=>{const c=e.target.closest('.chip');c&&c.classList.toggle('on')});
+  bg.querySelector('#e_cancel').onclick=()=>bg.remove();
+  bg.querySelector('#e_del').onclick=()=>{if(confirm('この日の記録を消しますか？')){delete S.days[k];save();bg.remove();render()}};
+  bg.querySelector('#e_save').onclick=()=>{
+    const i=bg.querySelector('#e_in').value,o=bg.querySelector('#e_out').value;
+    if(!i&&o){alert('出勤の時刻を入れてください');return}
+    if(i&&o&&toM(o)<toM(i)){alert('退勤は出勤より後の時刻にしてください（日をまたぐ場合は 23:59 で入れてください）');return}
+    if(!i){delete S.days[k]}else{
+      const nd=Object.assign({},S.days[k]||{},{in:i});if(o)nd.out=o;else delete nd.out;
+      const offv=bg.querySelector('#e_off').checked;
+      if(offv===S.set.weekend.includes(dt.getDay()))delete nd.off;else nd.off=offv;
+      nd.noBreak=bg.querySelector('#e_nb').checked||undefined;
+      nd.tags=[...bg.querySelectorAll('#e_tags .chip.on')].map(c=>c.dataset.t);
+      S.days[k]=nd;
+    }
+    save();bg.remove();render();toast('保存しました');
+  };
+}
+
+/* ================= シェア画像 ================= */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function drawCard(mode,withFrog=true){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const F='"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic","Meiryo",sans-serif';
+  const k=today(),d=S.days[k]||{},now=new Date();
+  const ms=monthStats(now.getFullYear(),now.getMonth()),st=streak();
+  let mood='happy',big='',sub='',stats=[];
+  if(mode==='day'){
+    const ot=otM(k,d),ok=isKaeru(k,d);
+    if(ok){mood='party';big='定時カエル成功！';sub=`${d.out} に退勤${st>1?`　🔥${st}日連続`:''}`}
+    else if(d.target&&d.out&&toM(d.out)<=toM(d.target)){mood='party';big='宣言どおりカエれた！';sub=`宣言 ${d.target} → 退勤 ${d.out}`}
+    else{mood=ot>=120?'tired':'calm';big=`今日の時間外 ${fmtHM(ot)}`;sub='きょうも おつかれさまでした'}
+    stats=[['今月の定時カエル',`${ms.kaeru}日`],['今月の時間外',`${h1(ms.ot)}時間`],['連続記録',`${st}日`]];
+  }else{
+    const p=ms.ot/(S.set.goal*60);mood=ms.kaeru>=ms.wd/2&&ms.wd?'party':p>=1?'tired':p>.7?'sweat':'happy';
+    big=`${now.getMonth()+1}月の時間外 ${h1(ms.ot)}時間`;sub=ms.ot<=S.set.goal*60?`上限の目安 ${S.set.goal}時間まで あと${h1(S.set.goal*60-ms.ot)}時間`:`上限の目安を ${h1(ms.ot-S.set.goal*60)}時間 こえました`;
+    stats=[['定時カエル',`${ms.kaeru}日`],['平均退勤',ms.avgOut!=null?hmm(ms.avgOut):'—'],['手放した仕事',`${S.dropped||0}件`]];
+  }
+  // 背景
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#b8f0cf');g.addColorStop(1,'#22b573');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.18)';[[120,160,90],[960,260,140],[880,1180,120],[160,1100,70]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  rr(c,70,110,W-140,H-220,56);c.fillStyle='#fff';c.fill();
+  c.textAlign='center';c.fillStyle='#16975c';c.font=`900 54px ${F}`;c.fillText('テイジカエル',W/2,205);
+  c.fillStyle='#6c7d72';c.font=`700 30px ${F}`;c.fillText(mode==='day'?`${now.getMonth()+1}月${now.getDate()}日（${WD[now.getDay()]}）`:`${now.getFullYear()}年${now.getMonth()+1}月のふり返り`,W/2,255);
+  if(withFrog){try{const img=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(frogSVG(mood).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="380" ')));c.drawImage(img,W/2-210,300,420,399)}catch(_){}}
+  c.fillStyle='#1f2d25';let fs=78;c.font=`900 ${fs}px ${F}`;while(c.measureText(big).width>W-220&&fs>40){fs-=4;c.font=`900 ${fs}px ${F}`}
+  c.fillText(big,W/2,800);
+  c.fillStyle='#4a5c51';c.font=`700 36px ${F}`;c.fillText(sub,W/2,862);
+  const bw=(W-220-40)/3;stats.forEach(([kk,vv],i)=>{const x=110+i*(bw+20);rr(c,x,920,bw,170,32);c.fillStyle='#eefaf2';c.fill();
+    c.fillStyle='#6c7d72';c.font=`700 28px ${F}`;c.fillText(kk,x+bw/2,975);c.fillStyle='#16975c';c.font=`900 56px ${F}`;c.fillText(vv,x+bw/2,1050)});
+  c.fillStyle='#22b573';c.font=`800 32px ${F}`;c.fillText('#テイジカエル　#先生の働き方改革',W/2,1170);
+  c.fillStyle='#e6fff1';c.font=`700 28px ${F}`;c.fillText('先生の定時退勤アプリ　zoemon-lab.github.io/teiji-kaeru',W/2,H-50);
+  return cv;
+}
+async function openShare(mode){
+  let cv=await drawCard(mode);
+  try{cv.toDataURL()}catch(_){cv=await drawCard(mode,false)} // 一部ブラウザでの保護対策
+  cv.className='preview';
+  const bg=sheet(`<h3>📸 シェア画像</h3><div id="cvbox"></div>
+    <div class="row" style="justify-content:center"><button class="btn main" id="s_share">共有する</button><button class="btn" id="s_dl">画像を保存</button><button class="btn ghost sm" id="s_close">とじる</button></div>
+    <div class="small muted" style="text-align:center;margin-top:8px">名前や学校名は入りません。インスタ（4:5）にそのまま使えます。</div>`);
+  bg.querySelector('#cvbox').appendChild(cv);
+  const fname=`テイジカエル_${today()}.png`;
+  bg.querySelector('#s_close').onclick=()=>bg.remove();
+  bg.querySelector('#s_dl').onclick=()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})};
+  bg.querySelector('#s_share').onclick=()=>{cv.toBlob(async b=>{
+    const f=new File([b],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'#テイジカエル #先生の働き方改革'})}catch(_){}}
+    else{toast('この端末は共有に未対応のため、画像を保存します');bg.querySelector('#s_dl').click()}
+  })};
+}
+
+/* ================= 職員室モード ================= */
+let staffTipI=0,staffTipT=0;
+function openStaff(){
+  const el=document.createElement('div');el.id='staff';
+  el.innerHTML=`<button class="x" id="sx">✕ とじる</button><div class="sf" id="sfrog">${frogSVG('happy')}</div>
+    <div class="clock" id="sclock">--:--</div><div class="banner">${esc(S.set.banner||'')}</div><div class="left" id="sleft"></div><div class="tip" id="stip">${TIPS[0]}</div>
+    <div class="qrbox">${qrSVG(APP_URL)}スマホで読みとって<br>だれでも無料で使えます</div>`;
+  document.body.appendChild(el);
+  el.querySelector('#sx').onclick=closeStaff;
+  try{el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}catch(_){}
+  if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>el._wl=w).catch(()=>{});
+  staffTick();
+}
+function closeStaff(){const el=$('#staff');if(!el)return;try{el._wl&&el._wl.release()}catch(_){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});el.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStaff()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#staff'))closeStaff()});
+function staffTick(){
+  const n=new Date(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),e=toM(S.set.end)*60;
+  $('#sclock').textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  const off=S.set.weekend.includes(n.getDay());let mood='calm',txt='';
+  if(off){txt='今日はお休みの日。ゆっくり休もう 🐸';mood='happy'}
+  else if(sec<e){txt=`定時 ${S.set.end} まで あと <b>${hms(e-sec)}</b>`;mood=e-sec<1800?'happy':'calm'}
+  else if(sec<e+3600){txt=`定時を すぎました。きょうも おつかれさまでした！`;mood='sweat'}
+  else{txt='もう こんな時間。続きは明日の自分に任せよう';mood='tired'}
+  const sl=$('#sleft');if(sl.innerHTML!==txt)sl.innerHTML=txt;
+  const sf=$('#sfrog');if(sf.dataset.m!==mood){sf.dataset.m=mood;sf.innerHTML=frogSVG(mood)}
+  if(Date.now()-staffTipT>15000){staffTipT=Date.now();const t=$('#stip');t.style.opacity=0;setTimeout(()=>{staffTipI=(staffTipI+1)%TIPS.length;t.textContent=TIPS[staffTipI];t.style.opacity=1},600)}
+}
+
+/* ================= 小物 ================= */
+let toastT;
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2400)}
+function confetti(ch=['🐸','🎉','✨','🌿','💚']){
+  const box=document.createElement('div');box.className='confetti';
+  for(let i=0;i<40;i++){const s=document.createElement('i');s.textContent=ch[i%ch.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(18+Math.random()*20)+'px';box.appendChild(s)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4800);
+}
+
+/* ================= はじめの案内 ================= */
+function openWelcome(){
+  let sc=S.set.school;
+  const bg=sheet(`<div style="text-align:center"><div style="width:130px;margin:0 auto">${frogSVG('party')}</div>
+    <h3 style="font-size:24px;margin:6px 0 4px">テイジカエルへ ようこそ！</h3>
+    <div class="muted small">先生が「定時に カエる」ためのアプリです</div></div>
+    <div class="tiles" style="grid-template-columns:1fr;gap:8px;margin:14px 0">
+      <div class="tile">⏳ <b>定時までカウントダウン</b><div class="small muted">出勤・退勤はワンタップ。帰る時刻の「宣言」もできます</div></div>
+      <div class="tile">🗂️ <b>今日やるのは3つまで</b><div class="small muted">「明日でいい」「やめる・たのむ」に仕分けして、早く帰る</div></div>
+      <div class="tile">📈 <b>時間外を自動で見える化</b><div class="small muted">月45時間の目安と比べて、内訳・在校時間の表・シェア画像まで</div></div>
+    </div>
+    <div class="field"><label>学校</label><div class="seg" id="w_sc"><button data-v="es" class="${sc==='es'?'on':''}">小学校</button><button data-v="jhs" class="${sc==='jhs'?'on':''}">中学校</button></div></div>
+    <div class="field"><label>勤務の開始</label><input type="time" id="w_s" value="${S.set.start}"></div>
+    <div class="field"><label>勤務の終了（定時）</label><input type="time" id="w_e" value="${S.set.end}"></div>
+    <div class="small muted" style="margin:8px 0 12px">🔒 記録はこの端末の中だけに保存され、どこにも送信されません。</div>
+    <button class="btn main big" id="w_go" style="width:100%">使い方を見てはじめる（1分）</button>
+    <div style="text-align:center;margin-top:8px"><button class="link small" id="w_skip">説明はとばして、すぐ使う</button></div>`);
+  bg.querySelector('#w_sc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=b.dataset.v;bg.querySelectorAll('#w_sc button').forEach(x=>x.classList.toggle('on',x===b))});
+  const go=tour=>{
+    const s=bg.querySelector('#w_s').value,e=bg.querySelector('#w_e').value;
+    if(s&&e&&toM(e)>toM(s)){S.set.start=s;S.set.end=e}
+    S.set.school=sc;S.set.ok=true;S.tab='home';save();bg.remove();render();
+    if(tour)startTour();else toast('右上の「？」から、いつでも使い方を見られます');
+  };
+  bg.querySelector('#w_go').onclick=()=>go(true);
+  bg.querySelector('#w_skip').onclick=()=>go(false);
+}
+
+/* ================= QRコード（外部の部品なし・自前で作る） ================= */
+const APP_URL='https://zoemon-lab.github.io/teiji-kaeru/';
+const QR=(()=>{
+  const EXP=new Array(512),LOG=new Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const gen=n=>{let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}return g};
+  const rs=(data,n)=>{const g=gen(n),r=data.concat(new Array(n).fill(0));for(let i=0;i<data.length;i++){const c=r[i];if(c)for(let j=0;j<g.length;j++)r[i+j]^=mul(g[j],c)}return r.slice(data.length)};
+  // 誤り訂正レベルM、型番1〜6
+  const TBL=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+  const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  function penalty(M){
+    const N=M.length;let p=0;const lines=[];
+    for(let y=0;y<N;y++)lines.push(M[y]);for(let x=0;x<N;x++)lines.push(M.map(r=>r[x]));
+    for(const L of lines){
+      let run=1;for(let i=1;i<=N;i++){if(i<N&&L[i]===L[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+      const s=L.map(b=>b?1:0).join('');
+      for(const pat of ['10111010000','00001011101']){let i=s.indexOf(pat);while(i>=0){p+=40;i=s.indexOf(pat,i+1)}}
+    }
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    let dark=0;M.forEach(r=>r.forEach(b=>{if(b)dark++}));
+    p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;
+    return p;
+  }
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1,cap=0;
+    for(;v<=6;v++){cap=TBL[v][1].reduce((a,[c,d])=>a+c*d,0);if(12+bytes.length*8<=cap*8)break}
+    if(v>6)throw new Error('QR: 文字が多すぎます');
+    const [ec,bl]=TBL[v];
+    const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+    push(4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+    for(let p=0;data.length<cap;p++)data.push(p%2?0x11:0xEC);
+    const blocks=[];let k=0;for(const [c,d] of bl)for(let i=0;i<c;i++){blocks.push(data.slice(k,k+d));k+=d}
+    const ecs=blocks.map(b=>rs(b,ec)),out=[],maxD=Math.max(...blocks.map(b=>b.length));
+    for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+    for(let i=0;i<ec;i++)ecs.forEach(e=>out.push(e[i]));
+    const N=17+4*v;
+    const M=[...Array(N)].map(()=>Array(N).fill(false)),F=[...Array(N)].map(()=>Array(N).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=N||y>=N)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(N-4,3);finder(3,N-4);
+    const A=ALIGN[v];
+    for(const ay of A)for(const ax of A){
+      if((ax===6&&ay===6)||(ax===6&&ay===N-7)||(ax===N-7&&ay===6))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const format=(MM,mask)=>{
+      const s2=(x,y,d)=>{MM[y][x]=d;F[y][x]=true};
+      const dat=(0<<3)|mask;let r=dat;for(let i=0;i<10;i++)r=(r<<1)^((r>>9)*0x537);
+      const fb=((dat<<10)|r)^0x5412,b=i=>((fb>>i)&1)===1;
+      for(let i=0;i<=5;i++)s2(8,i,b(i));s2(8,7,b(6));s2(8,8,b(7));s2(7,8,b(8));
+      for(let i=9;i<15;i++)s2(14-i,8,b(i));
+      for(let i=0;i<8;i++)s2(N-1-i,8,b(i));
+      for(let i=8;i<15;i++)s2(8,N-15+i,b(i));
+      s2(8,N-8,true);
+    };
+    format(M,0);
+    const all=[];out.forEach(b=>{for(let j=7;j>=0;j--)all.push((b>>j)&1)});
+    let i=0;
+    for(let right=N-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+        if(!F[y][x]&&i<all.length){M[y][x]=all[i]===1;i++}
+      }
+    }
+    let best=null,bestP=Infinity;
+    for(let m=0;m<8;m++){
+      const T=M.map(r=>r.slice());
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MASK[m](x,y))T[y][x]=!T[y][x];
+      format(T,m);const p=penalty(T);if(p<bestP){bestP=p;best=T}
+    }
+    return best;
+  }
+  return {encode};
+})();
+const QR_CACHE={};
+function qrSVG(text,cls=''){
+  if(!QR_CACHE[text]){
+    const M=QR.encode(text),N=M.length,q=4;let d='';
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+    QR_CACHE[text]=`viewBox="0 0 ${N+2*q} ${N+2*q}" shape-rendering="crispEdges"><rect width="${N+2*q}" height="${N+2*q}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" role="img" aria-label="テイジカエルのQRコード" ${QR_CACHE[text]}`;
+}
+
+/* ================= 配る（QR・リンク・チラシ） ================= */
+const SHARE_TEXT='先生が定時にカエるための無料アプリ「テイジカエル」🐸 登録なし・データは自分の端末だけ。';
+function openDist(){
+  const bg=sheet(`<h3>📣 同僚の先生に配る</h3>
+    <div class="small muted">QRコードを見せるか、リンクを送るだけ。登録・ログインなし、無料で使えます。記録はそれぞれの端末の中だけに保存されるので、あなたの記録が人に見られることはありません。</div>
+    <div class="qrbig">${qrSVG(APP_URL)}</div>
+    <div class="urlbox">${APP_URL}</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn main" id="d_share">リンクを送る</button>
+      <button class="btn" id="d_copy">コピー</button>
+      <button class="btn" id="d_fly">🖨️ A4チラシを印刷</button>
+    </div>
+    <div class="small muted" style="margin-top:12px;text-align:center">チラシは職員室・研修会・学年会でどうぞ。PDFに保存すれば、メールやチャットでも配れます。</div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost sm" id="d_close">とじる</button></div>`);
+  bg.querySelector('#d_close').onclick=()=>bg.remove();
+  bg.querySelector('#d_copy').onclick=async()=>{
+    const t=`${SHARE_TEXT}\n${APP_URL}`;
+    try{await navigator.clipboard.writeText(t);toast('紹介文とリンクをコピーしました')}
+    catch(_){prompt('コピーしてください',t)}
+  };
+  bg.querySelector('#d_share').onclick=async()=>{
+    if(navigator.share){try{await navigator.share({title:'テイジカエル',text:SHARE_TEXT,url:APP_URL})}catch(_){}}
+    else bg.querySelector('#d_copy').click();
+  };
+  bg.querySelector('#d_fly').onclick=()=>{bg.remove();printFlyer()};
+}
+function printFlyer(){
+  const sc=S.set.school==='jhs'?'中学校':'小学校';
+  $('#print').innerHTML=`<div class="fly">
+    <div class="ftop">${frogSVG('party','')}
+      <div><div class="fcatch">先生のための 無料の働き方改革アプリ</div>
+      <div class="ftitle">テイジカエル</div>
+      <div class="fsub">「定時に カエる」を、毎日の習慣に。<br>小学校・中学校どちらの先生でも使えます。</div></div></div>
+    <div class="fgrid">
+      <div class="fcell"><b>⏳ 定時までカウントダウン</b><span>出勤・退勤はワンタップ。定時が近づくとカエルの表情が変わります。帰る時刻の「宣言」も。</span></div>
+      <div class="fcell"><b>🗂️ 今日やるのは3つまで</b><span>「今日やる」「明日でいい」「やめる・たのむ」に仕分けて、仕事をためこまない。</span></div>
+      <div class="fcell"><b>📈 時間外を自動で見える化</b><span>月45時間の目安と比べて、月末の見込みや内訳までひと目で。在校時間の表を印刷・CSVで。</span></div>
+      <div class="fcell"><b>✂️ やめる・へらすアイデア集</b><span>小テストの自己採点、会議は30分…など、仕事を軽くするアイデアがいっぱい。学年会の話題にも。</span></div>
+    </div>
+    <div class="fbottom">${qrSVG(APP_URL)}
+      <div class="fsteps"><b>使い方は3ステップ</b><br>
+        ① スマホのカメラでQRコードを読みとる<br>
+        ② 共有ボタンから「ホーム画面に追加」（アプリのように使えます）<br>
+        ③ 朝、学校に着いたら「出勤した！」をタップ
+        <div class="furl">${APP_URL}</div></div></div>
+    <div class="fnote"><span>無料</span><span>登録・ログインなし</span><span>記録は自分の端末だけ（送信なし）</span><span>オフラインでも動く</span></div>
+    <div class="ffoot">はじめて開くと、使い方ツアーが案内します 🐸　#テイジカエル</div>
+  </div>`;
+  setTimeout(()=>window.print(),50);
+}
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+/* ================= 使い方ツアー ================= */
+const TOUR=[
+  {tab:'home',sel:null,t:'テイジカエルの使い方',d:'1分で全部わかります。<br>「次へ」で進めてください。とちゅうでやめても、右上の「？」からいつでも見られます。'},
+  {tab:'home',sel:['#hero .ringbox'],t:'① 定時までのカウントダウン',d:'出勤すると、定時まであと何分かがここに出ます。定時が近づくと、カエルの表情が変わります。'},
+  {tab:'home',sel:['#hero [data-act=in]','#hero [data-act=out]','#hero [data-act=share]','#hero'],t:'② 出勤・退勤はワンタップ',d:'朝は「出勤した！」、帰るときは「退勤する」。定時に帰れたら<b>お祝い</b>🎉 押し忘れても「修正」や「きろく」からあとで直せます。'},
+  {tab:'home',sel:['#hero .tgt','#hero'],t:'③ 帰る時刻を「宣言」',d:'出勤中は、帰る時刻を宣言できます。宣言どおりに帰れたら成功！ 宣言した時刻に通知することもできます。'},
+  {tab:'home',sel:['#sortcard'],t:'④ 今日のしわけ',d:'やることを入れて<b>「今日やる（3つまで）」「明日でいい」「やめる・たのむ」</b>に分けます。4つ目は自動で「明日でいい」へ。手放した仕事の数も数えます。'},
+  {tab:'home',sel:['#monthcard'],t:'⑤ 今月のようす',d:'時間外は自動で計算。上限の目安（月45時間）と比べて、このペースだと月末に何時間になるかも出ます。'},
+  {tab:'home',sel:['#staffcard'],t:'⑥ 職員室モード',d:'職員室のテレビに映すと、大きな時計と「定時まであと○分」を表示。QRコードも出るので、同僚もすぐ使えます。'},
+  {tab:'home',sel:['#distcard'],t:'⑦ 同僚の先生に配る',d:'QRコード・リンク・<b>A4の紹介チラシ</b>で、学校のみんなに広げられます。'},
+  {tab:'home',sel:['nav.tabs'],t:'⑧ 画面の切りかえ',d:'下のボタンで「きょう・きろく・へらす・せってい」を切りかえます。'},
+  {tab:'log',sel:['#calcard'],t:'⑨ きろく',d:'毎日の時間外をカレンダーでひと目で。🐸は定時に帰れた日。<b>日付をタップ</b>すると、出勤・退勤の時刻や「休憩とれず」を直せます。'},
+  {tab:'log',sel:['#exportcard'],t:'⑩ 書き出し・シェア',d:'在校時間の表を<b>印刷・CSV</b>で。学校への報告の下書きに。SNS用のシェア画像も作れます。'},
+  {tab:'cut',sel:['#cuthead'],t:'⑪ へらす',d:'仕事を軽くするアイデア集。気になるものを「やってみる」→「できた！」で記録。学年会や職員会議の話題にもどうぞ。'},
+  {tab:'set',sel:['#setwork'],t:'⑫ せってい',d:'勤務時間・週休日・上限の目安などは、ここで自分の学校に合わせて変えられます。'},
+  {tab:'set',sel:['#setdata'],t:'⑬ データは端末の中だけ',d:'記録はどこにも送信されません。機種変更のときは「バックアップを保存」→ 新しい端末で「戻す」。'},
+  {tab:'home',sel:null,t:'準備OK！',d:'まずは朝、学校に着いたら<b>「出勤した！」</b>から。<br>きょうも 定時に カエろう 🐸',last:true}
+];
+let TS=null;
+function startTour(){
+  document.querySelectorAll('.sheet-bg').forEach(x=>x.remove());
+  if($('#tour'))$('#tour').remove();
+  TS={i:0,el:null};
+  const ov=document.createElement('div');ov.id='tour';
+  ov.innerHTML='<div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tdim"></div><div class="tring"></div><div class="tbub" role="dialog" aria-live="polite"></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{
+    const b=e.target.closest('[data-t]');if(!b)return;
+    const t=b.dataset.t;
+    if(t==='next'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+    else if(t==='prev'){if(TS.i>0){TS.i--;showStep()}}
+    else if(t==='end')endTour();
+  });
+  showStep();
+}
+function showStep(){
+  const st=TOUR[TS.i];
+  if(S.tab!==st.tab){S.tab=st.tab;if(st.tab==='log'){const n=new Date();LOGM=[n.getFullYear(),n.getMonth()]}render()}
+  let el=null;
+  if(st.sel)for(const s of st.sel){const e=document.querySelector(s);if(e&&e.getBoundingClientRect().height>0){el=e;break}}
+  TS.el=el;
+  const n=TOUR.length;
+  $('#tour .tbub').innerHTML=`<div class="th">${frogSVG(st.last?'party':TS.i===0?'happy':'calm')}<b>${st.t}</b></div>
+    <div class="tx">${st.d}</div>
+    <div class="tf"><div class="dots">${TS.i+1} / ${n}</div>
+      ${st.last?'':'<button class="link small" data-t="end">とじる</button>'}
+      ${TS.i>0?'<button class="btn ghost sm" data-t="prev">戻る</button>':''}
+      <button class="btn main sm" data-t="next">${st.last?'はじめる 🐸':'次へ'}</button></div>`;
+  if(el&&!el.matches('nav.tabs')){
+    const r=el.getBoundingClientRect(),vh=innerHeight;
+    if(r.height>vh*.55)el.scrollIntoView({block:'start'});
+    else el.scrollIntoView({block:'center'});
+    // 吹き出しの分だけ余白をとる
+    const r2=el.getBoundingClientRect();
+    if(r2.height<=vh*.55&&r2.top<vh*.5&&vh-r2.bottom<260)scrollBy(0,Math.min(r2.top-80,260-(vh-r2.bottom)));
+  }else if(!el)scrollTo(0,0);
+  requestAnimationFrame(placeTour);
+  setTimeout(placeTour,350);
+  const nb=$('#tour [data-t=next]');nb&&nb.focus({preventScroll:true});
+}
+function placeTour(){
+  const ov=$('#tour');if(!ov||!TS)return;
+  const [d1,d2,d3,d4]=ov.querySelectorAll('.tdim'),ring=ov.querySelector('.tring'),bub=ov.querySelector('.tbub');
+  const vw=innerWidth,vh=innerHeight,pad=6;
+  const px=(e,l,t,w,h)=>{e.style.left=l+'px';e.style.top=t+'px';e.style.width=Math.max(0,w)+'px';e.style.height=Math.max(0,h)+'px'};
+  const bw=bub.offsetWidth,bh=bub.offsetHeight;
+  if(!TS.el){
+    px(d1,0,0,vw,vh);px(d2,0,0,0,0);px(d3,0,0,0,0);px(d4,0,0,0,0);ring.style.opacity=0;
+    bub.style.left=(vw-bw)/2+'px';bub.style.top=Math.max(12,(vh-bh)/2)+'px';return;
+  }
+  const r=TS.el.getBoundingClientRect();
+  const L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),Rr=Math.min(vw,r.right+pad),B=Math.min(vh,r.bottom+pad);
+  px(d1,0,0,vw,T);px(d2,0,B,vw,vh-B);px(d3,0,T,L,B-T);px(d4,Rr,T,vw-Rr,B-T);
+  ring.style.opacity=1;px(ring,L,T,Rr-L,B-T);
+  let top;
+  if(vh-B>=bh+12)top=B+10;
+  else if(T>=bh+12)top=T-bh-10;
+  else top=vh-bh-12;
+  let left=Math.min(vw-bw-12,Math.max(12,(L+Rr)/2-bw/2));
+  bub.style.left=left+'px';bub.style.top=Math.max(12,top)+'px';
+}
+function endTour(){
+  const ov=$('#tour');if(ov)ov.remove();TS=null;
+  S.set.toured=true;S.tab='home';save();render();scrollTo(0,0);
+}
+window.addEventListener('resize',()=>{if(TS)placeTour()});
+window.addEventListener('scroll',()=>{if(TS)placeTour()},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!TS)return;
+  if(e.key==='Escape')endTour();
+  else if(e.key==='ArrowRight'){if(TOUR[TS.i].last)endTour();else{TS.i++;showStep()}}
+  else if(e.key==='ArrowLeft'&&TS.i>0){TS.i--;showStep()}
+});
+
+/* ================= 起動 ================= */
+render();
+if(!S.set.ok)openWelcome();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+$('#helpbtn').addEventListener('click',startTour);
+</script>
+</body>
+</html>
