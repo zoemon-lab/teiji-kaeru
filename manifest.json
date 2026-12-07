@@ -2,7 +2,7 @@
   "name": "テイジカエル｜先生の定時退勤アプリ",
   "short_name": "テイジカエル",
   "description": "定時までのカウントダウン、時間外の見える化、やめる仕事の仕分け。先生が定時にカエるための無料アプリ。データは端末の中だけ。",
-  "id": "./",
+  "id": "/teiji-kaeru/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
